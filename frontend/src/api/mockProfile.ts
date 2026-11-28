@@ -17,11 +17,15 @@ export const publicProfile = (p: OwnProfile, withEvidence = false): Profile => {
     "experience",
     "competitionIntent",
   ] as const) {
-    if (p.publicFields[field] && p[field]) result[field] = p[field];
+    if (p.publicFields[field] !== false && p[field]) result[field] = p[field];
   }
-  if (p.publicFields.experience && p.projects?.length)
+  if (p.publicFields.experience !== false && p.projects?.length)
     result.projects = p.projects;
-  if (withEvidence && p.publicFields.experience && p.evidenceIds.length)
+  if (
+    withEvidence &&
+    p.publicFields.experience !== false &&
+    p.evidenceIds.length
+  )
     result.evidenceIds = p.evidenceIds;
   return result;
 };

@@ -1,271 +1,368 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { authApi, type Me } from "../api/client";
+import { useState, type FormEvent } from "react";
+import { ApiError, authApi, type Me } from "../api/client";
+import { showToast } from "../ui/ActionToast";
 import { Button } from "../ui/Button";
-import { Alert, Heading, useAction, type Navigate } from "./shared";
+import { Back, Heading, useAction, type Navigate } from "./shared";
 import "./auth.css";
 
-export type AuthPage =
-  "login" | "register" | "reset" | "security" | "onboarding";
+export type AuthPage = "login" | "reset" | "security" | "onboarding";
+const adminQq = "2648335990";
 
-/** 登录成功后将浏览器带回个人中心。 */
+type AuthProps = {
+  me: Me | null;
+  setMe: (me: Me | null) => void;
+  navigate: Navigate;
+};
+
+/** 登录后返回请求的站内页面，默认进入个人中心。 */
 function returnToCenter() {
   const target = new URLSearchParams(window.location.search).get("returnTo");
   const allowed =
-    /^\/(teams|people|center(?:\/(?:profile|resume|security))?)(?:\?.*)?$/;
+    /^\/(teams(?:\/new)?|people|center(?:\/(?:profile|resume|security))?)(?:\?.*)?$/;
   return target && allowed.test(target) ? target : "/center";
 }
 
-/** 根据地址显示登录、注册或密码重置表单。 */
+function PasswordField({
+  label,
+  newPassword = false,
+}: {
+  label: string;
+  newPassword?: boolean;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="auth-field">
+      <label htmlFor="auth-password">{label}</label>
+      <div className="auth-password">
+        <input
+          id="auth-password"
+          name="password"
+          type={visible ? "text" : "password"}
+          autoComplete={newPassword ? "new-password" : "current-password"}
+        />
+        <button
+          type="button"
+          className="auth-reveal"
+          aria-controls="auth-password"
+          onClick={() => setVisible(!visible)}
+        >
+          {visible ? "隐藏密码" : "显示密码"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CredentialsForm({
+  setMe,
+  navigate,
+}: Pick<AuthProps, "setMe" | "navigate">) {
+  const { run, busy } = useAction();
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const credentials = {
+      studentId: String(form.get("studentId")).trim(),
+      password: String(form.get("password")),
+    };
+    void run(
+      async () => {
+        try {
+          return { user: await authApi.login(credentials), created: false };
+        } catch (error) {
+          if (
+            !(error instanceof ApiError) ||
+            error.code !== "student_not_registered"
+          )
+            throw error;
+          return { user: await authApi.register(credentials), created: true };
+        }
+      },
+      ({ user, created }) => {
+        setMe(user);
+        navigate(created ? "/onboarding" : returnToCenter(), undefined, true);
+      },
+      {
+        success: ({ created }) =>
+          created ? "学号未注册，已为你创建账号" : "登录成功",
+      },
+    );
+  }
+
+  return (
+    <div className="auth-card">
+      <form onSubmit={submit} className="auth-form" aria-label="账号入口">
+        <div className="auth-field">
+          <label htmlFor="auth-student">学号</label>
+          <input
+            id="auth-student"
+            name="studentId"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            minLength={4}
+            maxLength={32}
+            required
+          />
+        </div>
+        <PasswordField label="TeamUP 密码" />
+        <Button type="submit" disabled={busy}>
+          {busy ? "提交中…" : "继续"}
+        </Button>
+      </form>
+      <button
+        type="button"
+        className="auth-link auth-help"
+        disabled={busy}
+        onClick={() => navigate("/reset-password")}
+      >
+        忘记密码？
+      </button>
+    </div>
+  );
+}
+
+function PasswordChange({
+  onChanged,
+  onCancel,
+}: {
+  onChanged: () => void;
+  onCancel: () => void;
+}) {
+  const { run, busy } = useAction();
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    void run(
+      () =>
+        authApi.change({
+          currentPassword: String(form.get("currentPassword")),
+          password: String(form.get("password")),
+        }),
+      onChanged,
+      { success: "密码已更新，请重新登录。" },
+    );
+  }
+
+  return (
+    <form
+      className="auth-form auth-change"
+      id="account-password-change"
+      onSubmit={submit}
+    >
+      <div className="auth-field">
+        <label htmlFor="auth-current-password">当前密码</label>
+        <input
+          id="auth-current-password"
+          name="currentPassword"
+          type="password"
+          autoComplete="current-password"
+        />
+      </div>
+      <PasswordField label="新密码" newPassword />
+      <div className="auth-actions">
+        <Button type="submit" disabled={busy}>
+          {busy ? "保存中…" : "更新密码"}
+        </Button>
+        <button
+          type="button"
+          className="auth-link"
+          disabled={busy}
+          onClick={onCancel}
+        >
+          取消
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function AccountSecurity({ me, setMe, navigate }: AuthProps & { me: Me }) {
+  const [editing, setEditing] = useState(false);
+  const { run, busy } = useAction();
+
+  function returnToLogin() {
+    setMe(null);
+    navigate("/login", undefined, true);
+  }
+
+  return (
+    <div className="auth-page auth-security">
+      <Back label="返回个人中心" onClick={() => navigate("/center")} />
+      <Heading title="账号安全" />
+      <div className="auth-card auth-settings">
+        <div className="auth-identity">
+          <small>当前账号</small>
+          <strong>{me.nickname}</strong>
+        </div>
+        <button
+          type="button"
+          className="auth-setting"
+          aria-expanded={editing}
+          disabled={busy}
+          onClick={() => setEditing(true)}
+        >
+          修改密码 <span className="chevron" aria-hidden="true" />
+        </button>
+        {editing ? (
+          <PasswordChange
+            onChanged={returnToLogin}
+            onCancel={() => setEditing(false)}
+          />
+        ) : (
+          <button
+            type="button"
+            className="auth-setting auth-signout"
+            disabled={busy}
+            onClick={() =>
+              void run(authApi.logout, () => returnToLogin(), {
+                success: "已退出登录",
+              })
+            }
+          >
+            {busy ? "退出中…" : "退出登录"}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** 邀请刚注册的同学填写组队名片。 */
+function ProfileOnboarding({ navigate }: { navigate: Navigate }) {
+  return (
+    <section
+      className="auth-page profile-onboarding"
+      aria-labelledby="onboarding-title"
+    >
+      <div className="onboarding-content">
+        <h1 id="onboarding-title" tabIndex={-1}>
+          让队友认识你
+        </h1>
+        <p>在名片上写下你的技能和想承担的任务，让合适的队伍找到你。</p>
+        <div className="auth-actions">
+          <Button type="button" onClick={() => navigate("/center/profile")}>
+            完善个人名片 <span aria-hidden="true">→</span>
+          </Button>
+          <button
+            type="button"
+            className="auth-link"
+            onClick={() => navigate("/center", undefined, true)}
+          >
+            稍后再说
+          </button>
+        </div>
+      </div>
+      <div className="onboarding-visual" aria-hidden="true">
+        <div className="onboarding-preview">
+          <img
+            src={import.meta.env.BASE_URL + "brand/high-five-mark.svg"}
+            width={48}
+            height={48}
+            alt=""
+          />
+          <span className="onboarding-preview-name" />
+          <span className="onboarding-preview-line" />
+          <div className="onboarding-preview-tags">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** 渲染学号入口、密码帮助及登录后的账号设置。 */
 export default function AuthPages({
   page,
   me,
   setMe,
   navigate,
-}: {
-  page: AuthPage;
-  me: Me | null;
-  setMe: (me: Me | null) => void;
-  navigate: Navigate;
-}) {
-  const [studentId, setStudentId] = useState("");
-  const [password, setPassword] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [token] = useState(
-    () => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "",
-  );
-  const [showPassword, setShowPassword] = useState(false);
-  const { run, busy, error, fieldError } = useAction();
-  const isStudent = me && "kind" in me && me.kind === "student";
-  const needsToken = page === "register" || page === "reset";
-  const changed =
-    new URLSearchParams(window.location.search).get("changed") === "1";
-  useEffect(() => {
-    if (token && window.location.hash) {
-      history.replaceState(
-        history.state,
-        "",
-        window.location.pathname + window.location.search,
-      );
-    }
-  }, [token]);
-  const title = {
-    login: "登录账号",
-    register: "注册账号",
-    reset: "重置密码",
-    security: "账号安全",
-    onboarding: "完善个人名片",
-  }[page];
-  /** 返回登录表单并携带操作结果。 */
-  function returnToLogin() {
-    setMe(null);
-    navigate("/login?changed=1", undefined, true);
-  }
-
-  /** 提交当前表单并处理账号操作结果。 */
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (page === "login")
-      void run(
-        () => authApi.login({ studentId, password }),
-        (user) => {
-          setMe(user);
-          navigate(returnToCenter(), undefined, true);
-        },
-        { success: "登录成功" },
-      );
-    if (page === "register")
-      void run(
-        () => authApi.register({ studentId, password, activationToken: token }),
-        (user) => {
-          setMe(user);
-          navigate("/onboarding", undefined, true);
-        },
-        { success: "账号已注册" },
-      );
-    if (page === "reset")
-      void run(
-        () => authApi.reset({ studentId, resetToken: token, password }),
-        returnToLogin,
-        { success: "密码已重置" },
-      );
-    if (page === "security")
-      void run(
-        () => authApi.change({ currentPassword, password }),
-        returnToLogin,
-        { success: "密码已更新" },
-      );
-  }
-  return (
-    <div className="auth-page">
-      <Heading title={title} />
-      {page === "onboarding" && isStudent ? (
-        <div className="auth-card">
-          <p>填一张名片，让队长了解你的技能。你也可以之后在个人中心补填。</p>
-          <div className="form-actions">
-            <Button onClick={() => navigate("/center/profile")}>
-              完善个人名片
-            </Button>
-            <button
-              className="back"
-              onClick={() => navigate("/center", undefined, true)}
-            >
-              稍后再说
-            </button>
-          </div>
-          <button className="back" onClick={() => navigate("/center/security")}>
-            账号安全
-          </button>
+}: AuthProps & { page: AuthPage }) {
+  if (page === "login") {
+    return (
+      <div className="auth-page auth-entry">
+        <div className="auth-intro">
+          <Heading title="登录或注册" />
+          <p>学号首次使用时会创建账号。</p>
+          <img
+            src={import.meta.env.BASE_URL + "brand/high-five.svg"}
+            width={220}
+            height={150}
+            alt=""
+          />
         </div>
-      ) : (page === "security" || page === "onboarding") && !isStudent ? (
-        <div className="auth-card">
-          <p>请先登录学生账号。</p>
-          <button
-            className="back"
-            onClick={() => navigate("/login?returnTo=%2Fcenter%2Fsecurity")}
+        <CredentialsForm setMe={setMe} navigate={navigate} />
+      </div>
+    );
+  }
+  if (page === "security" && me)
+    return <AccountSecurity me={me} setMe={setMe} navigate={navigate} />;
+  if (page === "onboarding" && me)
+    return <ProfileOnboarding navigate={navigate} />;
+  return (
+    <div className="auth-page auth-simple">
+      <Heading
+        title={
+          page === "reset"
+            ? "找回密码"
+            : page === "security"
+              ? "账号安全"
+              : "完善个人名片"
+        }
+      />
+      <div className="auth-card">
+        {page === "reset" ? (
+          <>
+            <p>
+              请私聊 TeamUP 管理员，提供学号供核对。管理员会为你设置新密码。
+            </p>
+            <div className="auth-contact">
+              <span>管理员 QQ</span>
+              <strong>{adminQq}</strong>
+            </div>
+            <div className="auth-actions">
+              <Button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(adminQq);
+                    showToast("已复制管理员 QQ", "success");
+                  } catch {
+                    showToast("请手动复制管理员 QQ", "error");
+                  }
+                }}
+              >
+                复制 QQ 号
+              </Button>
+              <button
+                type="button"
+                className="auth-link"
+                onClick={() => navigate("/login")}
+              >
+                返回登录
+              </button>
+            </div>
+          </>
+        ) : (
+          <Button
+            type="button"
+            onClick={() =>
+              navigate(
+                page === "security"
+                  ? "/login?returnTo=%2Fcenter%2Fsecurity"
+                  : "/login",
+              )
+            }
           >
             前往登录
-          </button>
-        </div>
-      ) : needsToken && !token ? (
-        <div className="auth-card">
-          <p>
-            {page === "register"
-              ? "请联系活动负责人核验学号，领取一次性注册链接。"
-              : "请联系活动负责人核验学号，领取一次性密码重置链接。"}
-          </p>
-          <button className="back" onClick={() => navigate("/login")}>
-            返回登录
-          </button>
-        </div>
-      ) : (
-        <div className="auth-card">
-          {page === "security" && <p>当前账号：{me?.nickname}</p>}
-          <Alert message={error} />
-          {page === "login" && changed && (
-            <p role="status">密码已更新，请使用新密码登录。</p>
-          )}
-          <form onSubmit={submit} className="auth-form">
-            {page !== "security" && (
-              <label>
-                学号
-                <input
-                  name="studentId"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  maxLength={32}
-                  value={studentId}
-                  onChange={(e) => setStudentId(e.target.value)}
-                  required
-                />
-                {fieldError("studentId")}
-              </label>
-            )}
-            {page === "security" && (
-              <label>
-                当前密码
-                <input
-                  type="password"
-                  name="currentPassword"
-                  autoComplete="current-password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  required
-                />
-                {fieldError("currentPassword")}
-              </label>
-            )}
-            <label>
-              {page === "login" || page === "register"
-                ? "TeamUP 密码"
-                : "新密码"}
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                autoComplete={
-                  page === "login" ? "current-password" : "new-password"
-                }
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                minLength={page === "login" ? undefined : 15}
-                maxLength={128}
-                aria-describedby={
-                  page === "login" ? undefined : "password-hint"
-                }
-                required
-              />
-              {page !== "login" && (
-                <small id="password-hint">
-                  请设置独立的密码，至少 15 个字符。
-                </small>
-              )}
-              {fieldError("password")}
-            </label>
-            <button
-              type="button"
-              className="back"
-              aria-pressed={showPassword}
-              onClick={() => setShowPassword((visible) => !visible)}
-            >
-              {showPassword ? "隐藏密码" : "显示密码"}
-            </button>
-            <Button disabled={busy} type="submit">
-              {busy
-                ? "提交中…"
-                : page === "login"
-                  ? "登录"
-                  : page === "register"
-                    ? "注册"
-                    : page === "reset"
-                      ? "重置密码"
-                      : "更新密码"}
-            </Button>
-          </form>
-          <div className="auth-links">
-            {page !== "security" && page !== "login" && (
-              <button className="back" onClick={() => navigate("/login")}>
-                登录
-              </button>
-            )}
-            {page === "login" && (
-              <>
-                <button className="back" onClick={() => navigate("/register")}>
-                  注册账号
-                </button>
-                <button
-                  className="back"
-                  onClick={() => navigate("/reset-password")}
-                >
-                  重置密码
-                </button>
-              </>
-            )}
-            {page === "security" && (
-              <>
-                <button className="back" onClick={() => navigate("/center")}>
-                  返回个人中心
-                </button>
-                <button
-                  className="back"
-                  disabled={busy}
-                  onClick={() =>
-                    void run(
-                      () => authApi.logout(),
-                      () => {
-                        setMe(null);
-                        navigate("/login", undefined, true);
-                      },
-                      { success: "已退出登录" },
-                    )
-                  }
-                >
-                  退出登录
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { ProfileInput } from "../api/client";
 import { copy as t } from "../copy";
 import { Button } from "../ui/Button";
@@ -10,11 +10,9 @@ type Project = NonNullable<ProfileInput["projects"]>[number];
 export default function ProjectEditor({
   projects,
   setProjects,
-  fieldError,
 }: {
   projects: Project[];
   setProjects: (projects: Project[]) => void;
-  fieldError: (field: string) => ReactNode;
 }) {
   const [addedIndex, setAddedIndex] = useState<number>();
   return (
@@ -57,7 +55,6 @@ export default function ProjectEditor({
                     maxLength={80}
                   />
                 )}
-                {fieldError(`projects.${index}.${field}`)}
               </label>
             );
           })}
@@ -89,7 +86,6 @@ export default function ProjectEditor({
           {t.addProject}
         </Button>
       )}
-      {fieldError("projects")}
     </div>
   );
 }

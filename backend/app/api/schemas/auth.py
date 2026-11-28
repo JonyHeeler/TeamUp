@@ -36,20 +36,10 @@ class AuthCapabilities(DTO):
 # Carry a student identifier and password for authentication.
 class AuthCredentials(DTO):
     studentId: str = Field(min_length=4, max_length=32)
-    password: str = Field(min_length=1, max_length=128)
-
-
-# Redeem an activation token when creating an account.
-class Registration(AuthCredentials):
-    activationToken: str = Field(min_length=1, max_length=200)
-
-
-# Redeem a reset token and set a new password.
-class ResetPassword(AuthCredentials):
-    resetToken: str = Field(min_length=1, max_length=200)
+    password: str
 
 
 # Prove knowledge of the current password and supply its replacement.
 class ChangePassword(DTO):
-    currentPassword: str = Field(min_length=1, max_length=128)
-    password: str = Field(min_length=1, max_length=128)
+    currentPassword: str
+    password: str

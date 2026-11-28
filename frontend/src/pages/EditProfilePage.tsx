@@ -9,10 +9,9 @@ import {
   EvidenceError,
   prepareEvidence,
   type EvidenceDraft,
-  type ImageProblem,
 } from "../evidence";
 import { showToast } from "../ui/ActionToast";
-import { Alert, Back, Heading, useAction, type PageProps } from "./shared";
+import { Back, Feedback, Heading, useAction, type PageProps } from "./shared";
 
 import { LoadingStatus } from "./LoadingStatus";
 
@@ -26,13 +25,11 @@ export default function EditProfilePage({
   updateMe: (user: Me) => void;
   refreshCenter: () => Promise<void>;
 }) {
-  const { run, busy, error, fieldError, fieldErrors, setFieldErrors } =
-    useAction();
+  const { run, busy, error } = useAction();
   const [profile, setProfile] = useState<ProfileInput | null>(null);
   const [creating, setCreating] = useState(false);
   const [proofs, setProofs] = useState<EvidenceDraft[]>([]);
   const [preparingImages, setPreparingImages] = useState(false);
-  const [imageProblem, setImageProblem] = useState<ImageProblem | null>(null);
   const active = useRef(false);
 
   useEffect(() => {
@@ -73,10 +70,10 @@ export default function EditProfilePage({
                 publicFields: {
                   qq: true,
                   college: true,
-                  major: false,
-                  grade: false,
-                  experience: false,
-                  competitionIntent: false,
+                  major: true,
+                  grade: true,
+                  experience: true,
+                  competitionIntent: true,
                 },
               },
               evidenceIds: [],
@@ -101,10 +98,9 @@ export default function EditProfilePage({
   async function addImages(files: File[]) {
     if (!files.length) return;
     if (files.length + proofs.length > EVIDENCE_COUNT) {
-      setImageProblem("imageCount");
+      showToast(t.imageCount, "error");
       return;
     }
-    setImageProblem(null);
     setPreparingImages(true);
     try {
       const prepared: EvidenceDraft[] = [];
@@ -112,8 +108,9 @@ export default function EditProfilePage({
       if (active.current) setProofs((current) => [...current, ...prepared]);
     } catch (error) {
       if (active.current)
-        setImageProblem(
-          error instanceof EvidenceError ? error.issue : "imageFailed",
+        showToast(
+          t[error instanceof EvidenceError ? error.issue : "imageFailed"],
+          "error",
         );
     } finally {
       if (active.current) setPreparingImages(false);
@@ -124,15 +121,12 @@ export default function EditProfilePage({
     <>
       <Back label={t.center} onClick={() => navigate("/center")} />
       <Heading title={creating ? "创建个人名片" : t.profile} />
-      <Alert message={error} />
       {!me ? (
-        <p className="empty">{t.needPersona}</p>
+        <Feedback error={t.needPersona} />
       ) : profile ? (
         <ProfileEditor
           profile={profile}
           onChange={setProfile}
-          fieldError={fieldError}
-          skillError={fieldErrors.skills}
           saveLabel={creating ? "发布名片" : undefined}
           busy={busy || preparingImages}
           onSave={() => {
@@ -141,7 +135,6 @@ export default function EditProfilePage({
               .map((skill) => skill.trim())
               .filter(Boolean);
             if (!profile.skills.length && !customSkills.length) {
-              setFieldErrors({ skills: t.pickSkill });
               showToast(t.pickSkill, "error");
               return;
             }
@@ -188,7 +181,6 @@ export default function EditProfilePage({
                       setProofs((items) =>
                         items.filter((item) => item.id !== entry.id),
                       );
-                      setImageProblem(null);
                     }}
                   >
                     ×
@@ -198,7 +190,7 @@ export default function EditProfilePage({
               {proofs.length < EVIDENCE_COUNT && (
                 <label className="proof-add">
                   <span aria-hidden="true">＋</span>
-                  {t.addImage}
+                  {preparingImages ? t.preparing : t.addImage}
                   <input
                     type="file"
                     multiple
@@ -213,17 +205,6 @@ export default function EditProfilePage({
                 </label>
               )}
             </div>
-            {preparingImages && (
-              <p role="status" className="consent">
-                {t.preparing}
-              </p>
-            )}
-            {imageProblem && (
-              <p role="alert" className="field-error">
-                {t[imageProblem]}
-              </p>
-            )}
-            {fieldError("evidence")}
           </fieldset>
         </ProfileEditor>
       ) : (

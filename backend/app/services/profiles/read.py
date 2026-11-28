@@ -44,7 +44,9 @@ def profile_data(profile: Profile, private: bool = False) -> dict[str, Any]:
     return result
 
 
-def list_profiles(db: Session, skill: str | None = None) -> list[dict[str, Any]]:
+def list_profiles(
+    db: Session, skill: str | None = None, *, member_view: bool = True
+) -> list[dict[str, Any]]:
     """List public profiles filtered by skill."""
     query = select(Profile).where(Profile.listed.is_(True))
     if get_settings().auth_mode == "student":
@@ -60,7 +62,7 @@ def list_profiles(db: Session, skill: str | None = None) -> list[dict[str, Any]]
                 descriptions=(p.introduction,),
             )
         ]
-    return [public_data(db, p) for p in profiles]
+    return [public_data(db, p, member_view) for p in profiles]
 
 
 def evidence_ids(db: Session, user_id: str) -> list[str]:
@@ -91,26 +93,28 @@ def get_evidence(db: Session, user_id: str, image_id: str, viewer_id: str | None
     return image
 
 
-def get_profile(db: Session, user_id: str, private: bool = False) -> dict[str, Any]:
+def get_profile(
+    db: Session, user_id: str, private: bool = False, *, member_view: bool = True
+) -> dict[str, Any]:
     """Read the public or owner view of a profile."""
     profile = db.get(Profile, user_id)
     if not profile or (not private and (not profile.listed or not visible_member(db, user_id))):
         raise missing()
-    result = profile_data(profile, private) if private else public_data(db, profile)
+    result = profile_data(profile, private) if private else public_data(db, profile, member_view)
     if private:
         contact = db.get(Contact, user_id)
         result["qq"] = contact.qq if contact else None
-    if private or profile.show_experience:
+    if private or (member_view and profile.show_experience):
         ids = evidence_ids(db, user_id)
         if private or ids:
             result["evidenceIds"] = ids
     return result
 
 
-def public_data(db: Session, profile: Profile) -> dict[str, Any]:
+def public_data(db: Session, profile: Profile, member_view: bool) -> dict[str, Any]:
     """Include a contact only when its owner chose to publish it."""
     result = profile_data(profile)
-    if profile.show_qq:
+    if member_view and profile.show_qq:
         contact = db.get(Contact, profile.user_id)
         if contact:
             result["qq"] = contact.qq

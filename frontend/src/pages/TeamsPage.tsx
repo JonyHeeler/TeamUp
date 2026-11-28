@@ -1,6 +1,7 @@
 import { CardFacts, SummaryCard } from "../ui/SummaryCard";
 import { FilterSelect } from "../ui/FilterSelect";
 import { Button } from "../ui/Button";
+import { showToast } from "../ui/ActionToast";
 import { useState } from "react";
 import { api, type Recruitment, type Skill } from "../api/client";
 import { Tags } from "../SkillFields";
@@ -12,14 +13,12 @@ import type { TeamDiscovery } from "./teamDiscovery";
 import { SkillFilter } from "./SkillFilter";
 import { SkillSearch, useSkillSearch } from "./SkillSearch";
 import {
-  Alert,
   Dialog,
   IntentMessage,
   Feedback,
   Heading,
   teamsHref,
   useAction,
-  type Notice,
   type PageProps,
 } from "./shared";
 
@@ -29,13 +28,14 @@ export default function TeamsPage({
   navigate,
   competitionId,
   discovery,
+  loginToParticipate,
 }: PageProps & {
   competitionId: string;
   discovery: TeamDiscovery;
+  loginToParticipate?: () => void;
 }) {
   const { catalog, recruitments } = discovery;
-  const { busy, run, clear, setError, error, fieldError } = useAction();
-  const [notice, setNotice] = useState<Notice>();
+  const { busy, run, clear } = useAction();
   const [skills, setSkills] = useState<Skill[]>([]);
   const [search, setSearch] = useState("");
   const list = useSkillSearch(api.recruitments, search, recruitments);
@@ -88,7 +88,6 @@ export default function TeamsPage({
           value={competition}
           onChange={(value) => {
             clear();
-            setNotice(undefined);
             navigate(
               teamsHref(competitions.find((item) => item.name === value)?.id),
             );
@@ -101,16 +100,7 @@ export default function TeamsPage({
         />
         <SkillFilter value={skills} onChange={setSkills} />
       </div>
-      {!team && (
-        <Feedback
-          error={feedback}
-          notice={notice}
-          onDismiss={() => {
-            clear();
-            setNotice(undefined);
-          }}
-        />
-      )}
+      {!team && <Feedback error={feedback} />}
       <div className="results" aria-busy={waiting}>
         {matchingTeams.map((entry) => (
           <SummaryCard
@@ -159,7 +149,6 @@ export default function TeamsPage({
         >
           {(dismiss) => (
             <>
-              <Alert message={error} />
               <RecruitmentDetails recruitment={team} />
               {team.ownerId === me?.userId ? (
                 <span className="owned">{t.yourTeam}</span>
@@ -189,7 +178,6 @@ export default function TeamsPage({
                     value={message}
                     onChange={setMessage}
                     kind="apply"
-                    error={fieldError("message")}
                   />
                   <div className="team-apply-actions">
                     <small className="consent">{t.share}</small>
@@ -203,11 +191,15 @@ export default function TeamsPage({
                   <small className="consent">{t.share}</small>
                   <Button
                     tone="blue"
-                    onClick={() =>
-                      me ? setApplying(true) : setError(t.needPersona)
+                    onClick={
+                      loginToParticipate ??
+                      (() =>
+                        me
+                          ? setApplying(true)
+                          : showToast(t.needPersona, "error", true))
                     }
                   >
-                    {t.apply}
+                    {loginToParticipate ? "登录后申请" : t.apply}
                   </Button>
                 </div>
               )}

@@ -12,10 +12,10 @@ class PublicFields(DTO):
 
     qq: bool = True
     college: bool = True
-    major: bool = False
-    grade: bool = False
-    experience: bool = False
-    competitionIntent: bool = False
+    major: bool = True
+    grade: bool = True
+    experience: bool = True
+    competitionIntent: bool = True
 
 
 class ProfileProject(DTO):

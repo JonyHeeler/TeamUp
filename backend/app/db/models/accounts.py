@@ -13,7 +13,7 @@ student_id_type = String(64).with_variant(
 
 
 class StudentAccount(Base):
-    """Store verified student credentials and account status."""
+    """Store student credentials, account status, and any verification date."""
 
     __tablename__ = "student_accounts"
     __table_args__ = table_options
@@ -21,7 +21,7 @@ class StudentAccount(Base):
     student_id: Mapped[str] = mapped_column(student_id_type, unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(Enum("active", "suspended", name="account_status"))
-    verified_at: Mapped[datetime] = mapped_column(utc_type)
+    verified_at: Mapped[datetime | None] = mapped_column(utc_type)
 
 
 class AccountChallenge(Base):

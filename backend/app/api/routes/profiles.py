@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import DB_DEP, current_user, errors, optional_user
 from app.api.schemas import profiles as s
+from app.config import get_settings
 from app.services.profiles.read import get_evidence, get_profile, list_profiles
 from app.services.profiles.write import put_profile as save_profile
 from app.services.profiles.write import set_visibility
@@ -18,9 +19,15 @@ router = APIRouter()
     response_model_exclude_unset=True,
     responses=errors(422, 503),
 )
-def profiles(skill: str | None = None, search: str | None = None, db: Session = DB_DEP):
+def profiles(
+    skill: str | None = None,
+    search: str | None = None,
+    viewer: str | None = Depends(optional_user),
+    db: Session = DB_DEP,
+):
     """List public profiles, with an optional skill filter."""
-    return {"items": list_profiles(db, search or skill)}
+    member_view = viewer is not None or get_settings().auth_mode != "student"
+    return {"items": list_profiles(db, search or skill, member_view=member_view)}
 
 
 @router.get(
@@ -29,9 +36,10 @@ def profiles(skill: str | None = None, search: str | None = None, db: Session = 
     response_model_exclude_unset=True,
     responses=errors(404, 422, 503),
 )
-def profile(user_id: UUID, db: Session = DB_DEP):
+def profile(user_id: UUID, viewer: str | None = Depends(optional_user), db: Session = DB_DEP):
     """Return the public projection of one profile."""
-    return get_profile(db, str(user_id))
+    member_view = viewer is not None or get_settings().auth_mode != "student"
+    return get_profile(db, str(user_id), member_view=member_view)
 
 
 @router.get(
@@ -62,7 +70,9 @@ def my_profile(user: str = Depends(current_user), db: Session = DB_DEP):
 @router.put("/me/profile", response_model=s.Profile, responses=errors(401, 403, 404, 422, 503))
 def put_profile(data: s.ProfileInput, user: str = Depends(current_user), db: Session = DB_DEP):
     """Validate and save the signed-in user's profile."""
-    return save_profile(db, user, data.model_dump(mode="json", exclude_none=True))
+    payload = data.model_dump(mode="json", exclude_none=True)
+    payload["publicFields"] = data.publicFields.model_dump(exclude_unset=True)
+    return save_profile(db, user, payload)
 
 
 @router.patch(

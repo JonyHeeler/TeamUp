@@ -1,6 +1,7 @@
 import type { Track } from "./chart";
 import { tracks } from "./tracks";
 import type { useTrackPreview } from "./useTrackPreview";
+import { Feedback } from "../pages/shared";
 
 /** 列出可玩的曲目，并试听所选的音乐。 */
 export default function TrackPicker({
@@ -50,7 +51,7 @@ export default function TrackPicker({
         <span>{track.bpm} BPM</span>
       </p>
       {preview.state === "unavailable" && (
-        <p role="status">当前浏览器无法播放试听。</p>
+        <Feedback error="当前浏览器无法播放试听。" />
       )}
     </section>
   );

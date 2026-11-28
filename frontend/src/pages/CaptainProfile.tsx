@@ -3,7 +3,8 @@ import { api } from "../api/client";
 import { ProfileDetails } from "../profile/ProfileViews";
 import { Button } from "../ui/Button";
 import { copy as t } from "../copy";
-import { Dialog, useResource } from "./shared";
+import { Dialog, Feedback, useResource } from "./shared";
+import { LoadingStatus } from "./LoadingStatus";
 
 /** 通过弹窗展示队长已公开的名片。 */
 export default function CaptainProfile({
@@ -38,10 +39,10 @@ export default function CaptainProfile({
         >
           {data ? (
             <ProfileDetails profile={data} />
+          ) : error ? (
+            <Feedback error="队长名片暂时无法查看。" />
           ) : (
-            <p className="consent">
-              {error ? "队长名片暂时无法查看。" : "正在加载队长名片…"}
-            </p>
+            <LoadingStatus />
           )}
         </Dialog>
       )}

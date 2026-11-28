@@ -1,6 +1,6 @@
 import type { Intent } from "../api/client";
 import { copy as t } from "../copy";
-import { Alert } from "./shared";
+import { Feedback } from "./shared";
 import { intentLabels } from "./intentLabels";
 
 /** 分栏显示当前用户发出和收到的意向。 */
@@ -36,6 +36,7 @@ export default function IntentLists({
   ];
   return (
     <div className="request-columns">
+      <Feedback error={error} />
       {requestColumns.map(({ id, title, empty, items }) => (
         <section key={id} aria-labelledby={id} className="request-column">
           <h2 id={id}>{title}</h2>
@@ -62,12 +63,7 @@ export default function IntentLists({
                 <span className="chevron" aria-hidden="true" />
               </button>
             ))}
-            {!items.length &&
-              (error ? (
-                <Alert message={error} />
-              ) : (
-                <p className="empty">{empty}</p>
-              ))}
+            {!items.length && !error && <p className="empty">{empty}</p>}
           </div>
         </section>
       ))}

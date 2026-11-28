@@ -1,3 +1,4 @@
+from secrets import token_urlsafe
 from uuid import uuid4
 
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
@@ -9,25 +10,30 @@ from app.db.models import Recruitment, StudentAccount, User
 from app.services.accounts.security import (
     DUMMY_HASH,
     audit,
-    consume_ticket,
     hasher,
     limit,
-    validate_password,
     validate_student_id,
 )
 from app.services.accounts.sessions import create_session, revoke_user_sessions
 from app.services.common import ServiceError, now
 
 
-def set_account_status(db: Session, student_id: str, status: str) -> None:
-    """Change an account status and revoke access when needed."""
-    if status not in {"active", "suspended"}:
-        raise ServiceError(422, "invalid_status", "账户状态无效")
+def lock_account(db: Session, student_id: str) -> StudentAccount:
+    """Find and lock an account for an operator action."""
+    validate_student_id(student_id)
     account = db.scalar(
         select(StudentAccount).where(StudentAccount.student_id == student_id).with_for_update()
     )
     if account is None:
         raise ServiceError(404, "not_found", "账户不存在")
+    return account
+
+
+def set_account_status(db: Session, student_id: str, status: str) -> None:
+    """Change an account status and revoke access when needed."""
+    if status not in {"active", "suspended"}:
+        raise ServiceError(422, "invalid_status", "账户状态无效")
+    account = lock_account(db, student_id)
     account.status = status
     if status == "suspended":
         db.execute(
@@ -40,12 +46,18 @@ def set_account_status(db: Session, student_id: str, status: str) -> None:
     db.commit()
 
 
-def register(db: Session, student_id: str, password: str, ticket: str, source: str):
-    """Register a student account using an activation ticket."""
+def verify_account(db: Session, student_id: str) -> None:
+    """Record the operator's identity check without changing account access."""
+    account = lock_account(db, student_id)
+    account.verified_at = now()
+    audit(db, "verified", account.user_id)
+    db.commit()
+
+
+def register(db: Session, student_id: str, password: str, source: str):
+    """Register a student account for later identity review."""
     validate_student_id(student_id)
-    validate_password(password, student_id)
     limit(db, student_id, source, "register")
-    consume_ticket(db, student_id, ticket, "activate")
     if db.scalar(select(StudentAccount).where(StudentAccount.student_id == student_id)):
         raise ServiceError(409, "account_exists", "账户已存在")
     user_id = str(uuid4())
@@ -57,7 +69,6 @@ def register(db: Session, student_id: str, password: str, ticket: str, source: s
             student_id=student_id,
             password_hash=hasher.hash(password),
             status="active",
-            verified_at=now(),
         )
     )
     token = create_session(db, user_id)
@@ -84,6 +95,8 @@ def login(db: Session, student_id: str, password: str, source: str):
     if not account or not valid or account.status != "active":
         audit(db, "login_failed")
         db.commit()
+        if account is None:
+            raise ServiceError(401, "student_not_registered", "学号未注册")
         raise ServiceError(401, "invalid_credentials", "学号或密码错误")
     if hasher.check_needs_rehash(account.password_hash):
         account.password_hash = hasher.hash(password)
@@ -93,21 +106,17 @@ def login(db: Session, student_id: str, password: str, source: str):
     return account.user_id, token
 
 
-def reset_password(db: Session, student_id: str, ticket: str, password: str, source: str) -> None:
-    """Reset a password using a single-use reset ticket."""
-    validate_student_id(student_id)
-    validate_password(password, student_id)
-    limit(db, student_id, source, "reset")
-    account = db.scalar(
-        select(StudentAccount).where(StudentAccount.student_id == student_id).with_for_update()
-    )
-    if not account or account.status != "active":
-        raise ServiceError(400, "invalid_ticket", "凭证无效或已过期")
-    consume_ticket(db, student_id, ticket, "reset")
+def reset_password(db: Session, student_id: str) -> str:
+    """Generate a replacement password for the operator and revoke prior sessions."""
+    account = lock_account(db, student_id)
+    if account.status != "active":
+        raise ServiceError(409, "inactive_account", "请先恢复该账号")
+    password = token_urlsafe(24)
     account.password_hash = hasher.hash(password)
     revoke_user_sessions(db, account.user_id)
     audit(db, "password_reset", account.user_id)
     db.commit()
+    return password
 
 
 def change_password(db: Session, user_id: str, current: str, password: str, source: str) -> None:
@@ -120,7 +129,6 @@ def change_password(db: Session, user_id: str, current: str, password: str, sour
         valid = False
     if not valid:
         raise ServiceError(401, "invalid_credentials", "当前密码错误")
-    validate_password(password, account.student_id)
     account.password_hash = hasher.hash(password)
     revoke_user_sessions(db, user_id)
     audit(db, "password_changed", user_id)

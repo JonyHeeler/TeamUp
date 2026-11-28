@@ -11,7 +11,6 @@ import { api, type IntentDetail } from "../api/client";
 import { copy as t } from "../copy";
 import { ProfileDetails, ProfileSummary } from "../profile/ProfileViews";
 import {
-  Alert,
   Dialog,
   Feedback,
   Heading,
@@ -41,7 +40,7 @@ export default function CenterPage({
   const publicProfile = listed ? dashboard?.publicProfile.data : null;
   const [previewOpen, setPreviewOpen] = useState(false);
   const [intent, setIntent] = useState<IntentDetail | null>(null);
-  const { busy, run, clear, error, setError, fieldError } = useAction();
+  const { busy, run, clear } = useAction();
   const visibility = useAction();
 
   /** 上架或下架本人名片并刷新公开预览。 */
@@ -100,13 +99,15 @@ export default function CenterPage({
           },
         }));
         setIntent(detail ?? { ...entry, ...summary });
-        if (error) {
-          setError(error);
-          showToast(error, "error", true);
-        }
+        if (error) showToast(error, "error", true);
       },
       {
-        success: decision === "accepted" ? "已同意击掌" : "已婉拒击掌",
+        success: ({ error }) =>
+          error
+            ? undefined
+            : decision === "accepted"
+              ? "已同意击掌"
+              : "已婉拒击掌",
         inDialog: true,
       },
     );
@@ -117,7 +118,7 @@ export default function CenterPage({
       <Heading title={t.center} />
       <Feedback notice={arrival} />
       {!me ? (
-        <p className="empty">{t.needPersona}</p>
+        <Feedback error={t.needPersona} />
       ) : !dashboard ? (
         <CenterLoading />
       ) : (
@@ -151,7 +152,7 @@ export default function CenterPage({
             }
           >
             {dashboard.profile.error ? (
-              <Alert message={dashboard.profile.error} />
+              <Feedback error={dashboard.profile.error} />
             ) : ownProfile && !listed ? (
               <p className="consent">
                 名片已下架，其他同学无法在找队友中看到你。
@@ -159,7 +160,7 @@ export default function CenterPage({
             ) : ownProfile && publicProfile ? (
               <ProfileSummary profile={publicProfile} />
             ) : ownProfile && dashboard.publicProfile.error ? (
-              <Alert message={dashboard.publicProfile.error} />
+              <Feedback error={dashboard.publicProfile.error} />
             ) : (
               <p className="consent">{t.noProfile}</p>
             )}
@@ -207,10 +208,8 @@ export default function CenterPage({
           key={intent.id}
           intent={intent}
           busy={busy}
-          error={error}
           close={closeDetail}
           respond={respond}
-          fieldError={fieldError("message")}
         />
       )}
     </>

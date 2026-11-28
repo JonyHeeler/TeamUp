@@ -185,6 +185,10 @@
 .app-toaster [data-type="error"] [data-icon] {
   color: #ac401d;
 }
+.app-toaster [data-description] {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 
 .editor select,
 .editor input:not([type="checkbox"]),

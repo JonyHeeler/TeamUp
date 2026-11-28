@@ -31,7 +31,6 @@ async def lifespan(_: FastAPI):
             raise ValueError("Student authentication requires HTTPS outside localhost")
         if len(settings.session_secret.encode()) < 32:
             raise ValueError("TEAMUP_SESSION_SECRET must be at least 32 bytes")
-        accounts.password_blocklist()
     yield
 
 
@@ -51,7 +50,7 @@ def error(status: int, code: str, message: str, fields: dict | None = None) -> J
     )
 
 
-AUTH_FORMS = {"/auth/register", "/auth/login", "/auth/password/reset/confirm"}
+AUTH_FORMS = {"/auth/register", "/auth/login"}
 PUBLIC_PATHS = AUTH_FORMS | {
     "/auth/capabilities",
     "/health/ready",
@@ -88,6 +87,9 @@ async def check_request(request: Request):
         if content_type != "application/json":
             return error(415, "invalid_content_type", "请求必须使用 JSON")
     if path in PUBLIC_PATHS:
+        return None
+    parts = path.strip("/").split("/")
+    if request.method == "GET" and len(parts) <= 2 and parts[0] in {"profiles", "recruitments"}:
         return None
     token = request.cookies.get(ACCOUNT_COOKIE)
     user = await run_in_threadpool(find_account_user, token) if token else None

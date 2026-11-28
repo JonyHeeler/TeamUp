@@ -19,8 +19,7 @@
   min-height: 6rem;
   resize: vertical;
 }
-.form-row,
-.profile-setting {
+.form-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.33fr);
   align-items: start;
@@ -72,60 +71,38 @@
   margin: 0;
 }
 .profile-setting {
+  display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
 }
-.profile-contact {
+.profile-setting > :is(input, textarea, small) {
+  grid-column: 1 / -1;
+}
+.editor .profile-nickname {
+  gap: 0.2rem;
+}
+.profile-nickname > span {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.visibility-eye {
   display: grid;
-  gap: 0.75rem;
-}
-.editor .visibility {
-  display: grid;
-  gap: 0.35rem;
-  align-self: end;
-}
-.visibility-caption {
-  color: #596477;
-  font-size: 0.75rem;
-  line-height: 1.2;
-}
-.visibility-options {
-  display: inline-flex;
-  padding: 0.2rem;
-  border: 1px solid #dbe2ec;
-  border-radius: 0.7rem;
-  background: #f1f4f8;
-}
-.visibility-options button {
-  min-height: 2.2rem;
-  min-width: 3.4rem;
-  padding: 0.35rem 0.7rem;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   background: transparent;
-  color: #58667a;
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.875rem;
+  color: var(--muted);
 }
-.visibility-options button[aria-pressed="true"] {
-  background: #fff;
-  color: #075bad;
-  font-weight: 700;
-  box-shadow: 0 1px 4px #263e5b24;
+.visibility-eye[aria-pressed="true"] {
+  color: var(--action);
 }
-.visibility-options button:focus-visible {
-  outline: 2px solid #0065c8;
-  outline-offset: 2px;
-}
-@media (max-width: 35rem) {
-  .profile-setting {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem;
-  }
-  .visibility {
-    justify-self: start;
-  }
+.visibility-eye:hover {
+  background: #edf3fb;
 }
 .proofs {
   min-width: 0;
@@ -198,26 +175,7 @@ img.proof-preview,
   background: #fff;
   border: 1px solid var(--line);
 }
-.proofs > p {
-  margin-top: 0.5rem;
-}
 .form-actions {
   display: flex;
   justify-content: end;
-}
-.alert {
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 0 1rem;
-  padding: 0.55rem 0.8rem;
-  border-radius: 0.625rem;
-  background: #fdecea;
-  color: #963721;
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
-.field-error {
-  color: #963721;
-  font-size: 0.8125rem;
-  margin-top: 0.25rem;
 }

@@ -87,7 +87,8 @@ export const mockApi: Api = {
     if (
       (!image && !example) ||
       !profile?.evidenceIds.includes(id) ||
-      ((profile.listed === false || !profile.publicFields.experience) &&
+      ((profile.listed === false ||
+        profile.publicFields.experience === false) &&
         (!persona || current().userId !== userId))
     )
       throw new ApiError("未找到图片", undefined, "not_found");
@@ -126,7 +127,9 @@ export const mockApi: Api = {
         "validation_error",
       );
     replaceMockEvidence(p, evidence, pictures);
-    Object.assign(p, details);
+    Object.assign(p, details, {
+      publicFields: { ...p.publicFields, ...details.publicFields },
+    });
     identity.nickname = p.nickname;
     return p;
   },

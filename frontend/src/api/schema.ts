@@ -55,23 +55,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/password/reset/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reset Password */
-        post: operations["reset_password_api_v1_auth_password_reset_confirm_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -758,22 +741,22 @@ export interface components {
             college: boolean;
             /**
              * Major
-             * @default false
+             * @default true
              */
             major: boolean;
             /**
              * Grade
-             * @default false
+             * @default true
              */
             grade: boolean;
             /**
              * Experience
-             * @default false
+             * @default true
              */
             experience: boolean;
             /**
              * Competitionintent
-             * @default false
+             * @default true
              */
             competitionIntent: boolean;
         };
@@ -892,24 +875,6 @@ export interface components {
             /** Ispublished */
             isPublished: boolean;
         };
-        /** Registration */
-        Registration: {
-            /** Studentid */
-            studentId: string;
-            /** Password */
-            password: string;
-            /** Activationtoken */
-            activationToken: string;
-        };
-        /** ResetPassword */
-        ResetPassword: {
-            /** Studentid */
-            studentId: string;
-            /** Password */
-            password: string;
-            /** Resettoken */
-            resetToken: string;
-        };
         /**
          * RetainEvidence
          * @description Reference an existing evidence image to keep on save.
@@ -1003,7 +968,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Registration"];
+                "application/json": components["schemas"]["AuthCredentials"];
             };
         };
         responses: {
@@ -1014,15 +979,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StudentSessionUser"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Forbidden */
@@ -1114,91 +1070,6 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    reset_password_api_v1_auth_password_reset_confirm_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResetPassword"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -86,11 +86,13 @@ def put_profile(db: Session, user_id: str, data: dict[str, Any]) -> dict[str, An
     else:
         contact.qq = qq
     profile = db.get(Profile, user_id)
+    creating = profile is None
     if not profile:
         profile = Profile(user_id=user_id)
         db.add(profile)
     user.nickname = nickname
-    profile.show_qq = public.get("qq", True)
+    if creating or "qq" in public:
+        profile.show_qq = public.get("qq", True)
     profile.introduction = introduction
     profile.skills = skills
     profile.custom_skills = custom_skills
@@ -98,7 +100,8 @@ def put_profile(db: Session, user_id: str, data: dict[str, Any]) -> dict[str, An
     values = {**required, **optional}
     for field, attribute in PROFILE_FIELDS.items():
         setattr(profile, attribute, values[field])
-        setattr(profile, "show_" + attribute, public.get(field, field == "college"))
+        if creating or field in public:
+            setattr(profile, "show_" + attribute, public.get(field, True))
     db.flush()
     result = profile_data(profile, True)
     result["qq"] = qq

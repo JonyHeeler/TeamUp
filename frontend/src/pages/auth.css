@@ -1,31 +1,288 @@
 .auth-page {
-  max-width: 34rem;
-  margin: 0 auto;
+  width: min(100%, 45rem);
+  margin-inline: auto;
+}
+.auth-entry {
+  width: min(100%, 56rem);
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  align-items: center;
+}
+.auth-intro {
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-width: 0;
+  padding: clamp(1.5rem, 4vw, 3.25rem);
+  border-radius: 1.75rem;
+  background: #e4efff;
+  color: #142c50;
+}
+.auth-page .page-heading {
+  margin-block: 0 0.75rem;
+}
+.auth-page h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+.auth-intro p {
+  margin: 0;
+  color: #374e70;
+  line-height: 1.65;
+}
+.auth-intro img {
+  width: min(100%, 10.5rem);
+  height: auto;
+  margin-top: 1.5rem;
 }
 .auth-card {
-  background: white;
-  border: 1px solid #e3e8ef;
-  border-radius: 1rem;
-  padding: 1.5rem;
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+}
+.auth-card > p:first-child {
+  margin-top: 0;
 }
 .auth-form,
-.auth-form label {
+.auth-field {
   display: grid;
-  gap: 0.6rem;
 }
 .auth-form {
-  gap: 1rem;
+  gap: 1.15rem;
 }
-.auth-form input {
+.auth-field {
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.auth-field input {
   width: 100%;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.5rem;
-  padding: 0.7rem;
-  font: inherit;
+  min-width: 0;
+  min-height: 2.85rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #bccbdf;
+  border-radius: 0.65rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
 }
-.auth-links {
+.auth-password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.auth-password input {
+  grid-area: 1 / 1 / 2 / 3;
+  padding-right: 5.1rem;
+}
+.auth-reveal {
+  position: relative;
+  grid-area: 1 / 2 / 2 / 3;
+  min-height: 2.75rem;
+  padding-inline: 0.7rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--action);
+  font-size: 0.8rem;
+}
+.auth-link {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.35rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--action);
+}
+.auth-link:hover,
+.auth-reveal:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.auth-help {
+  display: block;
+  margin: 0.6rem auto -0.4rem;
+}
+.auth-actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+}
+.auth-security,
+.auth-simple {
+  width: min(100%, 34rem);
+}
+.auth-security > .back {
+  margin-bottom: 0.75rem;
+}
+.auth-settings {
+  display: grid;
+  padding-block: 0;
+}
+.auth-identity {
+  display: grid;
+  gap: 0.15rem;
+  padding-block: 1.15rem;
+}
+.auth-identity small,
+.auth-identity strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.auth-identity small,
+.auth-contact span {
+  color: var(--muted);
+}
+.auth-identity strong {
+  font-size: 1.15rem;
+}
+.auth-setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.65rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+}
+.auth-setting:hover {
+  color: var(--action);
+}
+.auth-setting[aria-expanded="true"] .chevron {
+  transform: rotate(135deg);
+}
+.auth-signout,
+.auth-signout:hover {
+  color: #a53939;
+}
+.auth-change {
+  padding: 0.25rem 0 1.5rem;
+}
+.auth-contact {
+  display: grid;
+  gap: 0.15rem;
+  margin-block: 1.3rem;
+}
+.auth-contact strong {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.profile-onboarding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  width: min(100%, 56rem);
+  overflow: hidden;
+  border: 1px solid #dde5f2;
+  border-radius: 1.75rem;
+  background: var(--paper);
+}
+.onboarding-content {
+  display: grid;
+  align-content: center;
   gap: 1rem;
-  margin-top: 1.25rem;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+}
+.onboarding-content h1 {
+  color: #142c50;
+}
+.onboarding-content p {
+  max-width: 25ch;
+  color: #455673;
+  line-height: 1.7;
+}
+.onboarding-content .auth-actions {
+  margin-top: 0.6rem;
+}
+.onboarding-content .button span {
+  margin-inline-start: 0.25rem;
+}
+.onboarding-visual {
+  display: grid;
+  min-height: 20rem;
+  place-items: center;
+  background: radial-gradient(ellipse at 70% 100%, #3474e9, #194aaf 72%);
+}
+.onboarding-preview {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+  width: min(75%, 15rem);
+  padding: 1.15rem;
+  border: 1px solid #fff;
+  border-radius: 1.15rem;
+  background: #fff;
+  box-shadow:
+    0.7rem 0.7rem #8db4ff,
+    0 1.2rem 2.8rem #0d33787a;
+  transform: rotate(-8deg);
+}
+.onboarding-preview img {
+  grid-row: span 2;
+}
+.onboarding-preview-name,
+.onboarding-preview-line {
+  height: 0.42rem;
+  border-radius: 1rem;
+  background: #dce9ff;
+}
+.onboarding-preview-name {
+  width: 65%;
+  align-self: end;
+  background: #9fbbef;
+}
+.onboarding-preview-line {
+  align-self: start;
+}
+.onboarding-preview-tags {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 0.7fr;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+.onboarding-preview-tags span {
+  height: 0.85rem;
+  border-radius: 1rem;
+  background: #ebf2ff;
+}
+.onboarding-preview-tags span:last-child {
+  background: #fff2c1;
+}
+@media (max-width: 43rem) {
+  .profile-onboarding {
+    width: min(100%, 29rem);
+    grid-template-columns: 1fr;
+  }
+  .onboarding-visual {
+    grid-row: 1;
+    min-height: 11rem;
+  }
+  .onboarding-preview {
+    width: min(72%, 12rem);
+  }
+  .auth-entry {
+    width: min(100%, 29rem);
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .auth-intro {
+    position: relative;
+    min-height: 8.5rem;
+    padding-right: 5.2rem;
+  }
+  .auth-intro img {
+    position: absolute;
+    right: 0.65rem;
+    bottom: 0.85rem;
+    width: 4.35rem;
+    margin: 0;
+  }
 }

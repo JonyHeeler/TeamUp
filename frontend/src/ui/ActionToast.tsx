@@ -5,13 +5,16 @@ export function showToast(
   message: string,
   tone: "success" | "error",
   inDialog = false,
+  options?: Parameters<typeof toast.error>[1],
 ) {
   const toasterId = inDialog
-    ? document.querySelector<HTMLDialogElement>(
-        "dialog[open][data-toast-scope]",
-      )?.dataset.toastScope
+    ? Array.from(
+        document.querySelectorAll<HTMLDialogElement>(
+          "dialog[open]:not([data-closing])[data-toast-scope]",
+        ),
+      ).at(-1)?.dataset.toastScope
     : undefined;
-  return toast[tone](message, { toasterId });
+  return toast[tone](message, { ...options, toasterId });
 }
 
 /** 展示短时、可读的底部操作提示。 */

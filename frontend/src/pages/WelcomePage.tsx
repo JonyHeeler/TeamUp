@@ -3,7 +3,7 @@ import { LoadingStatus } from "./LoadingStatus";
 import type { TeamDiscovery } from "./teamDiscovery";
 import { copy as t } from "../copy";
 import Welcome from "../Welcome";
-import { Alert, type Navigate } from "./shared";
+import { Feedback, type Navigate } from "./shared";
 
 const competitionCovers = new Map([
   ["mcm-icm", "mcm-icm.svg"],
@@ -71,7 +71,7 @@ export default function WelcomePage({
           <p className="empty">{t.emptyCatalog}</p>
         )
       ) : catalog.error ? (
-        <Alert message={catalog.error} />
+        <Feedback error={catalog.error} />
       ) : (
         <LoadingStatus />
       )}

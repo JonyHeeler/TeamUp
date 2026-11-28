@@ -1,4 +1,3 @@
-import { useId } from "react";
 import type { Skill } from "./api/client";
 import { copy as t } from "./copy";
 
@@ -74,15 +73,12 @@ export function Tags({
 export function Skills({
   value,
   onChange,
-  error,
   grouped = false,
 }: {
   value: Skill[];
   onChange: (skills: Skill[]) => void;
-  error?: string;
   grouped?: boolean;
 }) {
-  const errorId = useId();
   /** 渲染可勾选的单个技能。 */
   const option = (skill: Skill) => (
     <label className="skill-option" key={skill}>
@@ -101,10 +97,7 @@ export function Skills({
     </label>
   );
   return (
-    <fieldset
-      className="skill-picker"
-      aria-describedby={error ? errorId : undefined}
-    >
+    <fieldset className="skill-picker">
       <legend>{t.skills}</legend>
       {grouped ? (
         skillGroups.map(({ label, skills }) => (
@@ -117,11 +110,6 @@ export function Skills({
         <div className="skill-options">
           {(Object.keys(t.skillNames) as Skill[]).map(option)}
         </div>
-      )}
-      {error && (
-        <p id={errorId} className="field-error">
-          {error}
-        </p>
       )}
     </fieldset>
   );

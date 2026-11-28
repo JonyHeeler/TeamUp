@@ -128,6 +128,22 @@
 .persona:hover {
   background-color: rgb(29 29 31 / 0.05);
 }
+.account-entry {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid #dbe6f9;
+  border-radius: 0.95rem;
+  background: #eaf1ff;
+  color: var(--action);
+}
+.account-entry:hover,
+.account-entry[aria-current] {
+  border-color: #bbd0ef;
+  background: #deebff;
+}
 
 .workspace {
   width: min(70rem, calc(100% - 3rem));

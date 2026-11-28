@@ -1,8 +1,9 @@
 import { toast } from "sonner";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { copy as t } from "../copy";
 
 import type { Notice } from "../pageTypes";
+import { showToast } from "../ui/ActionToast";
 
 export { Dialog } from "../ui/Dialog";
 export type { Notice, Navigate, PageProps } from "../pageTypes";
@@ -44,30 +45,23 @@ export function Back({
 export function Feedback({
   error,
   notice,
-  onDismiss,
 }: {
   error?: string;
   notice?: Notice;
-  onDismiss?: () => void;
 }) {
   const message = error || (notice ? t[notice] : "");
-  const dismiss = useRef(onDismiss);
-  useEffect(() => {
-    dismiss.current = onDismiss;
-  }, [onDismiss]);
   useEffect(() => {
     if (!message) return;
-    const options = {
-      /** 响应用户手动关闭提示。 */
-      onDismiss: () => dismiss.current?.(),
-      /** 响应提示超时关闭。 */
-      onAutoClose: () => dismiss.current?.(),
-    };
-    const id = error
-      ? toast.error(message, options)
-      : toast.success(message, options);
+    let active = true;
+    let id: ReturnType<typeof showToast> | undefined;
+    // Wait for the enclosing dialog and its toaster to mount.
+    queueMicrotask(() => {
+      if (!active) return;
+      id = showToast(message, error ? "error" : "success", true);
+    });
     return () => {
-      toast.dismiss(id);
+      active = false;
+      if (id !== undefined) toast.dismiss(id);
     };
   }, [error, message]);
   return null;
@@ -78,12 +72,10 @@ export function IntentMessage({
   value,
   onChange,
   kind,
-  error,
 }: {
   value: string;
   onChange: (value: string) => void;
   kind: "apply" | "invite" | "personal" | "response";
-  error?: ReactNode;
 }) {
   const hintId = useId();
   const responding = kind === "response";
@@ -107,7 +99,6 @@ export function IntentMessage({
       <small id={hintId} className="consent">
         {responding ? "回应选填，最多 300 字。" : t.optionalMessage}
       </small>
-      {error}
     </label>
   );
 }
@@ -118,15 +109,4 @@ export function teamsHref(competitionId?: string) {
   return competitionId
     ? path + "?" + new URLSearchParams({ competition: competitionId })
     : path;
-}
-
-/** 显示错误提示。 */
-export function Alert({ message }: { message: string }) {
-  return (
-    message && (
-      <p className="alert" role="alert">
-        {message}
-      </p>
-    )
-  );
 }

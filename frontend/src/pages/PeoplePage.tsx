@@ -17,7 +17,11 @@ import { Feedback, Heading, useAction, type PageProps } from "./shared";
 export default function PeoplePage({
   me,
   unfiltered,
-}: Pick<PageProps, "me"> & { unfiltered: TeamDiscovery["profiles"] }) {
+  loginToParticipate,
+}: Pick<PageProps, "me"> & {
+  unfiltered: TeamDiscovery["profiles"];
+  loginToParticipate?: () => void;
+}) {
   const { run } = useAction();
   const [skills, setSkills] = useState<Skill[]>([]);
   const [search, setSearch] = useState("");
@@ -100,6 +104,7 @@ export default function PeoplePage({
           key={person.userId}
           person={person}
           canSend={Boolean(me)}
+          loginToParticipate={loginToParticipate}
           close={() => setPerson(null)}
         />
       )}

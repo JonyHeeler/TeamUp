@@ -1,5 +1,6 @@
 import { Button } from "../ui/Button";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import { showToast } from "../ui/ActionToast";
 import type {
   Competition,
   Recruitment,
@@ -29,13 +30,11 @@ export default function RecruitmentEditor({
   competitions,
   initialTeam,
   busy,
-  fieldError,
   onPublish,
 }: {
   competitions: Competition[];
   initialTeam?: Recruitment;
   busy: boolean;
-  fieldError: (field: string) => ReactNode;
   onPublish: (team: RecruitmentInput) => void;
 }) {
   const [competition, setCompetition] = useState(
@@ -65,12 +64,15 @@ export default function RecruitmentEditor({
       onSubmit={(event) => {
         event.preventDefault();
         setChecked(true);
-        if (
-          requirements.some(
-            (item) => !item.skills.length && !item.expectation.trim(),
-          )
-        )
+        const invalid = requirements.findIndex(
+          (item) => !item.skills.length && !item.expectation.trim(),
+        );
+        if (invalid !== -1) {
+          showToast(t.requirement(invalid + 1), "error", true, {
+            description: t.pickRequirement,
+          });
           return;
+        }
         onPublish({
           competition,
           teamName: teamName.trim() || undefined,
@@ -100,7 +102,6 @@ export default function RecruitmentEditor({
               </option>
             ))}
           </select>
-          {fieldError("competition")}
         </label>
         <div className="form-row">
           <label>
@@ -116,7 +117,6 @@ export default function RecruitmentEditor({
             <small id="team-name-hint" className="consent">
               {t.defaultTeamNumber}
             </small>
-            {fieldError("teamName")}
           </label>
           <label>
             {t.openings}
@@ -126,7 +126,6 @@ export default function RecruitmentEditor({
               onChange={(event) => setOpenings(event.target.value)}
               placeholder="选填，例如：1–2 人"
             />
-            {fieldError("openings")}
           </label>
         </div>
         <label>
@@ -138,13 +137,11 @@ export default function RecruitmentEditor({
             onChange={(event) => setBackground(event.target.value)}
             placeholder={t.backgroundHint}
           />
-          {fieldError("background")}
         </label>
       </div>
 
       <section className="editor-section" aria-labelledby="team-requirements">
         <h2 id="team-requirements">{t.requirements}</h2>
-        {fieldError("requirements")}
         {requirements.map((item, index) => (
           <details
             className="position-editor"
@@ -185,10 +182,6 @@ export default function RecruitmentEditor({
                 }
               />
             </label>
-            {checked && !item.skills.length && !item.expectation.trim() && (
-              <p className="field-error">{t.pickRequirement}</p>
-            )}
-            {fieldError("requirements." + index)}
             <Button
               type="button"
               onClick={() =>

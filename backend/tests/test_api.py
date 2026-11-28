@@ -146,23 +146,21 @@ def post(client, path, **payload):
 
 
 def test_student_account_lifecycle(migrated_database, monkeypatch):
+    from sqlalchemy import select
+
+    from app.db.models import StudentAccount
     from app.db.session import SessionLocal
     from app.seed import seed
-    from app.services.accounts import issue_ticket, set_account_status
+    from app.services.accounts import reset_password, set_account_status, verify_account
 
     origin = "https://teamup.test"
     student_id = "0012345678"
-    password = "Snowy-Lantern-Orbit-921"
-    changed_password = "Meadow-Compass-Wave-672"
+    password = ""
     monkeypatch.setenv("TEAMUP_AUTH_MODE", "student")
     monkeypatch.setenv("TEAMUP_DEMO_MODE", "false")
     monkeypatch.setenv("TEAMUP_ALLOWED_ORIGIN", origin)
     get_settings.cache_clear()
     seed(foundation_only=True)
-
-    def issue(purpose):
-        with SessionLocal() as db:
-            return issue_ticket(db, student_id, purpose)
 
     def send(client, path, **payload):
         return client.post(f"{BASE}{path}", headers={"Origin": origin}, json=payload)
@@ -170,18 +168,20 @@ def test_student_account_lifecycle(migrated_database, monkeypatch):
     def login(client, secret):
         return send(client, "/auth/login", studentId=student_id, password=secret)
 
-    activation = issue("activate")
     with TestClient(app, base_url=origin) as student, TestClient(app, base_url=origin) as other:
         assert student.get(f"{BASE}/auth/capabilities").json() == {"mode": "student"}
         assert student.get(f"{BASE}/competitions").status_code == 200
-        assert student.get(f"{BASE}/profiles").status_code == 401
+        assert student.get(f"{BASE}/profiles").json() == {"items": []}
+        assert student.get(f"{BASE}/recruitments").json() == {"items": []}
         assert send(student, "/demo/session", persona=CAPTAIN).status_code == 404
+        unknown = login(student, password)
+        assert unknown.status_code == 401
+        assert unknown.json()["error"]["code"] == "student_not_registered"
         first = send(
             student,
             "/auth/register",
             studentId=student_id,
             password=password,
-            activationToken=activation,
         )
         assert first.status_code == 201, first.text
         assert student_id not in first.text
@@ -202,10 +202,15 @@ def test_student_account_lifecycle(migrated_database, monkeypatch):
             "/auth/register",
             studentId=student_id,
             password=password,
-            activationToken=activation,
         )
-        assert 400 <= duplicate.status_code < 500
+        assert duplicate.status_code == 409
+        assert duplicate.json()["error"]["code"] == "account_exists"
         assert other.get(f"{BASE}/me").status_code == 401
+        with SessionLocal() as db:
+            query = select(StudentAccount).where(StudentAccount.student_id == student_id)
+            assert db.scalar(query).verified_at is None
+            verify_account(db, student_id)
+            assert db.scalar(query).verified_at is not None
 
         draft = {
             "nickname": "账号试点同学",
@@ -220,27 +225,62 @@ def test_student_account_lifecycle(migrated_database, monkeypatch):
         assert student.put(profile, headers={"Origin": origin}, json=draft).status_code == 403
         saved = student.put(profile, headers={"Origin": origin, "X-CSRF-Token": csrf}, json=draft)
         assert saved.status_code == 200, saved.text
+        assert all(saved.json()["publicFields"].values())
         public = student.get(f"{BASE}/profiles/{identity['userId']}")
         assert (
             public.status_code == 200
             and student_id not in public.text
             and public.json()["qq"] == draft["qq"]
         )
+        profile_url = f"{BASE}/profiles/{identity['userId']}"
+        guest_profile = other.get(profile_url).json()
+        assert guest_profile["nickname"] == draft["nickname"]
+        assert "qq" not in guest_profile and "evidenceIds" not in guest_profile
+        assert "qq" not in other.get(f"{BASE}/profiles").json()["items"][0]
+        assert other.get(f"{profile_url}/evidence/{identity['userId']}").status_code == 401
+        assert other.get(f"{BASE}/me/profile").status_code == 401
+        headers = {"Origin": origin, "X-CSRF-Token": csrf}
+        hidden = student.put(
+            profile, headers=headers, json={**draft, "publicFields": {"major": False}}
+        )
+        assert hidden.status_code == 200 and hidden.json()["publicFields"]["major"] is False
+        saved_again = student.put(profile, headers=headers, json=draft)
+        assert (
+            saved_again.status_code == 200 and saved_again.json()["publicFields"]["major"] is False
+        )
+        assert "major" not in other.get(profile_url).json()
+
+        recruitment = student.post(
+            f"{BASE}/recruitments",
+            headers={"Origin": origin, "X-CSRF-Token": csrf},
+            json={
+                "competition": "美赛",
+                "teamName": "预览队",
+                "background": "需要数据分析同学",
+                "requirements": [{"skills": ["data-analysis"]}],
+            },
+        )
+        assert recruitment.status_code == 201, recruitment.text
+        team = recruitment.json()
+        assert other.get(f"{BASE}/recruitments/{team['id']}").json() == team
+        assert other.get(f"{BASE}/recruitments").json()["items"] == [team]
+        assert send(other, "/intents", kind="apply", recruitmentId=team["id"]).status_code == 401
+        assert send(other, "/recruitments").status_code == 401
 
         second = login(other, password)
         assert second.status_code == 200, second.text
-        reset = issue("reset")
-        result = send(
-            other,
-            "/auth/password/reset/confirm",
-            studentId=student_id,
-            resetToken=reset,
-            password=changed_password,
+        retired_reset = other.post(
+            f"{BASE}/auth/password/reset/confirm",
+            headers={"Origin": origin, "X-CSRF-Token": second.headers["X-CSRF-Token"]},
         )
-        assert result.status_code == 204, result.text
+        assert retired_reset.status_code == 404
+        with SessionLocal() as db:
+            changed_password = reset_password(db, student_id)
         assert student.get(f"{BASE}/me").status_code == 401
         assert other.get(f"{BASE}/me").status_code == 401
-        assert login(student, password).status_code == 401
+        rejected = login(student, password)
+        assert rejected.status_code == 401
+        assert rejected.json()["error"]["code"] == "invalid_credentials"
         assert login(student, changed_password).status_code == 200
         csrf = student.get(f"{BASE}/me").headers["X-CSRF-Token"]
         logout = student.post(
@@ -254,9 +294,23 @@ def test_student_account_lifecycle(migrated_database, monkeypatch):
             set_account_status(db, student_id, "suspended")
         assert student.get(f"{BASE}/me").status_code == 401
         assert login(student, changed_password).status_code == 401
+        assert other.get(profile_url).status_code == 404
+        assert other.get(f"{BASE}/recruitments/{team['id']}").status_code == 404
         with SessionLocal() as db:
             set_account_status(db, student_id, "active")
         assert login(student, changed_password).status_code == 200
+        for replacement in ("x", " " + "竞赛" * 100 + " "):
+            response = student.post(
+                f"{BASE}/auth/password/change",
+                headers={
+                    "Origin": origin,
+                    "X-CSRF-Token": student.get(f"{BASE}/me").headers["X-CSRF-Token"],
+                },
+                json={"currentPassword": changed_password, "password": replacement},
+            )
+            assert response.status_code == 204, response.text
+            assert login(student, replacement).status_code == 200
+            changed_password = replacement
 
 
 def publish(client, team_name):
@@ -333,6 +387,7 @@ def test_p0_workflow_and_concurrent_intents(migrated_database):
                     "major": False,
                     "grade": False,
                     "experience": False,
+                    "competitionIntent": False,
                 },
             },
         )

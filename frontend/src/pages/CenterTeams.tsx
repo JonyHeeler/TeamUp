@@ -3,14 +3,7 @@ import { api, type Recruitment, type RecruitmentInput } from "../api/client";
 import { copy as t } from "../copy";
 import RecruitmentEditor from "../recruitment/RecruitmentEditor";
 import { Button } from "../ui/Button";
-import {
-  Alert,
-  Dialog,
-  Feedback,
-  useAction,
-  useResource,
-  type Notice,
-} from "./shared";
+import { Dialog, Feedback, useAction, useResource } from "./shared";
 import "./center-teams.css";
 
 /** 管理当前用户创建的队伍和招募可见性。 */
@@ -26,8 +19,7 @@ export default function CenterTeams({
   const [editor, setEditor] = useState<Recruitment | "create" | null>(null);
   const [visibility, setVisibility] = useState<Recruitment | null>(null);
   const catalog = useResource(api.competitions, editor !== null);
-  const { busy, error, clear, run, fieldError } = useAction();
-  const [notice, setNotice] = useState<Notice>();
+  const { busy, clear, run } = useAction();
 
   /** 关闭管理弹窗并清除请求状态。 */
   function close() {
@@ -63,7 +55,6 @@ export default function CenterTeams({
         <Button
           onClick={() => {
             clear();
-            setNotice(undefined);
             setEditor("create");
           }}
         >
@@ -90,7 +81,6 @@ export default function CenterTeams({
                 <Button
                   onClick={() => {
                     clear();
-                    setNotice(undefined);
                     setEditor(team);
                   }}
                 >
@@ -99,7 +89,6 @@ export default function CenterTeams({
                 <Button
                   onClick={() => {
                     clear();
-                    setNotice(undefined);
                     setVisibility(team);
                   }}
                 >
@@ -110,16 +99,9 @@ export default function CenterTeams({
           ))}
         </ul>
       ) : loadError ? (
-        <Alert message={loadError} />
+        <Feedback error={loadError} />
       ) : (
         <p className="empty">还没有发布队伍招募。</p>
-      )}
-      {!editor && !visibility && (
-        <Feedback
-          error={error}
-          notice={notice}
-          onDismiss={() => setNotice(undefined)}
-        />
       )}
       {editor && (
         <Dialog
@@ -130,13 +112,12 @@ export default function CenterTeams({
         >
           {(dismiss) => (
             <>
-              <Alert message={error || catalog.error || ""} />
+              <Feedback error={catalog.error} />
               {catalog.data ? (
                 <RecruitmentEditor
                   competitions={catalog.data.items}
                   initialTeam={editor === "create" ? undefined : editor}
                   busy={busy}
-                  fieldError={fieldError}
                   onPublish={(draft) => submit(draft, dismiss)}
                 />
               ) : (
@@ -160,7 +141,6 @@ export default function CenterTeams({
                   ? "下架后，其他同学无法在找队伍中看到这条招募或发起新申请。已有击掌记录仍可查看和处理。"
                   : "重新上架后，这条招募会再次出现在找队伍。"}{" "}
               </p>
-              <Alert message={error} />
               <div className="dialog-actions">
                 <Button type="button" disabled={busy} onClick={dismiss}>
                   取消

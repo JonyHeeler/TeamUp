@@ -46,18 +46,16 @@ def capabilities():
     return {"mode": get_settings().auth_mode}
 
 
-# Activate an invited student account and open its first session.
+# Create a student account and open its first session.
 @router.post(
     "/auth/register",
     status_code=201,
     response_model=s.StudentSessionUser,
-    responses=errors(400, 403, 404, 409, 415, 422, 429, 503),
+    responses=errors(403, 404, 409, 415, 422, 429, 503),
 )
-def register(data: s.Registration, request: Request, response: Response, db: Session = DB_DEP):
+def register(data: s.AuthCredentials, request: Request, response: Response, db: Session = DB_DEP):
     student_mode()
-    user_id, token = accounts.register(
-        db, data.studentId, data.password, data.activationToken, source(request)
-    )
+    user_id, token = accounts.register(db, data.studentId, data.password, source(request))
     return student_result(db, user_id, token, response)
 
 
@@ -71,17 +69,6 @@ def login(data: s.AuthCredentials, request: Request, response: Response, db: Ses
     student_mode()
     user_id, token = accounts.login(db, data.studentId, data.password, source(request))
     return student_result(db, user_id, token, response)
-
-
-# Redeem a recovery token and change the account password.
-@router.post(
-    "/auth/password/reset/confirm",
-    status_code=204,
-    responses=errors(400, 403, 404, 415, 422, 429, 503),
-)
-def reset_password(data: s.ResetPassword, request: Request, db: Session = DB_DEP):
-    student_mode()
-    accounts.reset_password(db, data.studentId, data.resetToken, data.password, source(request))
 
 
 # Revoke the current student session and remove its cookie.

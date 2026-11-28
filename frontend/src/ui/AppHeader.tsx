@@ -6,7 +6,7 @@ import type { usePageNavigation } from "../ui/usePageNavigation";
 
 const tripleClickWindow = 950;
 
-/** 提供主导航和演示身份选择。 */
+/** 提供主导航和当前环境的账号入口。 */
 export default function AppHeader({
   page,
   mode,
@@ -15,6 +15,7 @@ export default function AppHeader({
   switching,
   move,
   switchPersona,
+  loginHref = "/login",
 }: {
   page: string;
   mode: AuthMode | null;
@@ -23,6 +24,7 @@ export default function AppHeader({
   switching: boolean;
   move: ReturnType<typeof usePageNavigation>["move"];
   switchPersona: (persona: Persona) => Promise<void>;
+  loginHref?: string;
 }) {
   const taps = useRef({ count: 0, startedAt: 0 });
 
@@ -140,8 +142,54 @@ export default function AppHeader({
                 {me?.persona === "candidate-c" && me ? " · " + me.nickname : ""}
               </option>
             </select>
-          ) : me && "kind" in me && me.kind === "student" ? (
-            <span>{me.nickname}</span>
+          ) : mode === "student" && !restoring ? (
+            me ? (
+              <button
+                type="button"
+                className="account-entry"
+                title={`${me.nickname}，账号安全`}
+                aria-label={`${me.nickname}，账号安全`}
+                aria-current={page === "security" ? "page" : undefined}
+                onClick={() => move("/center/security")}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="3.1" />
+                  <path d="M5 19a7.2 7.2 0 0 1 14 0" />
+                </svg>
+              </button>
+            ) : page !== "login" ? (
+              <button
+                type="button"
+                className="account-entry"
+                title="登录"
+                aria-label="登录"
+                onClick={() => move(loginHref)}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h11m-4-4 4 4-4 4" />
+                </svg>
+              </button>
+            ) : null
           ) : null}
         </div>
       </div>

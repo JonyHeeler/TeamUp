@@ -4,23 +4,31 @@ import { api } from "../api/client";
 import { copy as t } from "../copy";
 import { ProfileDetails } from "../profile/ProfileViews";
 import { Button } from "../ui/Button";
-import { Alert, Dialog, IntentMessage, useAction, useResource } from "./shared";
+import {
+  Dialog,
+  Feedback,
+  IntentMessage,
+  useAction,
+  useResource,
+} from "./shared";
 
 /** 显示名片并提交个人击掌或关联队伍的邀请。 */
 export default function PersonDialog({
   person,
   canSend,
+  loginToParticipate,
   close,
 }: {
   person: Profile;
   canSend: boolean;
+  loginToParticipate?: () => void;
   close: () => void;
 }) {
   const { data: teams, error: teamsError } = useResource(
     api.ownRecruitments,
     canSend,
   );
-  const { busy, run, error, fieldError } = useAction();
+  const { busy, run } = useAction();
   const [team, setTeam] = useState("");
   const [message, setMessage] = useState("");
   const published = teams?.items.filter((entry) => entry.isPublished) ?? [];
@@ -35,8 +43,12 @@ export default function PersonDialog({
     >
       {(dismiss) => (
         <>
-          <Alert message={error} />
           <ProfileDetails profile={person} />
+          {loginToParticipate && (
+            <div className="dialog-actions">
+              <Button onClick={loginToParticipate}>登录后发起击掌</Button>
+            </div>
+          )}
           {canSend && (
             <form
               className="dialog-section"
@@ -82,13 +94,12 @@ export default function PersonDialog({
                 </label>
               )}
               {teamsError && (
-                <p className="consent">暂时无法加载队伍，仍可发起个人击掌。</p>
+                <Feedback error="暂时无法加载队伍，仍可发起个人击掌。" />
               )}
               <IntentMessage
                 value={message}
                 onChange={setMessage}
                 kind={team ? "invite" : "personal"}
-                error={fieldError("message")}
               />
               <div className="dialog-actions">
                 <Button type="submit" tone="blue" disabled={busy}>

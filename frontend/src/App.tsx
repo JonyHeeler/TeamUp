@@ -12,6 +12,7 @@ import {
 } from "./api/client";
 import { copy as t } from "./copy";
 import AppHeader from "./ui/AppHeader";
+import { Button } from "./ui/Button";
 import WelcomePage from "./pages/WelcomePage";
 import { LoadingStatus } from "./pages/LoadingStatus";
 import { useTeamDiscovery } from "./pages/teamDiscovery";
@@ -23,12 +24,7 @@ import EditProfilePage from "./pages/EditProfilePage";
 import ResumePage from "./pages/ResumePage";
 import CompetitionPage from "./pages/CompetitionPage";
 import AuthPages, { type AuthPage } from "./pages/AuthPages";
-import {
-  Feedback,
-  Heading,
-  describeError,
-  type Navigate,
-} from "./pages/shared";
+import { Heading, describeError, type Navigate } from "./pages/shared";
 import "./style.css";
 import "./ui/motion.css";
 
@@ -45,7 +41,7 @@ const pages = new Map([
 ]);
 const accountPages = new Map<string, AuthPage>([
   ["/login", "login"],
-  ["/register", "register"],
+  ["/register", "login"],
   ["/reset-password", "reset"],
   ["/center/security", "security"],
   ["/onboarding", "onboarding"],
@@ -64,7 +60,6 @@ export default function App() {
   const [mode, setMode] = useState<AuthMode | null>(mock ? "demo" : null);
   const [restoring, setRestoring] = useState(true);
   const [switching, setSwitching] = useState(false);
-  const [sessionError, setSessionError] = useState("");
   const switchingRef = useRef(false);
   const [path, search] = location.href.split("?");
   const accountPage = accountPages.get(path);
@@ -83,7 +78,7 @@ export default function App() {
         : undefined,
     showPeople: page === "people",
     scope:
-      !restoring && !switching && (mode === "demo" || me)
+      !restoring && !switching && (mode === "demo" || mode === "student" || me)
         ? [mode, me?.userId].join(":")
         : undefined,
   });
@@ -148,13 +143,12 @@ export default function App() {
     cancelPendingCenter();
     switchingRef.current = true;
     setSwitching(true);
-    setSessionError("");
     try {
       setMe(await api.session(next));
       setLocation((current) => ({ ...current, notice: undefined }));
       showToast("已切换演示身份", "success");
     } catch (error) {
-      setSessionError(describeError(error));
+      showToast(describeError(error), "error");
     } finally {
       switchingRef.current = false;
       setSwitching(false);
@@ -162,25 +156,34 @@ export default function App() {
   }
 
   const props = { me, navigate };
-  const sessionPage =
-    ["people", "profile", "resume", "center"].includes(page) ||
-    (mode !== "demo" && page === "teams");
+  const sessionPage = ["profile", "resume", "center"].includes(page);
+  const discoveryPage = page === "people" || page === "teams";
   const loading =
     switching ||
-    ((restoring || mode === null) && (sessionPage || Boolean(accountPage)));
+    ((restoring || mode === null) &&
+      (sessionPage || discoveryPage || Boolean(accountPage)));
   const requiresLogin = mode === "student" && sessionPage && !me;
+  const loginHref =
+    sessionPage || discoveryPage || accountPage === "security"
+      ? `/login?returnTo=${encodeURIComponent(location.href)}`
+      : "/login";
+  const loginToParticipate =
+    mode === "student" && !me ? () => navigate(loginHref) : undefined;
 
   if (path === "/rhythm") {
     return (
-      <Suspense
-        fallback={
-          <main className="workspace" aria-busy="true">
-            {t.loading}
-          </main>
-        }
-      >
-        <RhythmGame exit={() => move("/", undefined, "push", false)} />
-      </Suspense>
+      <>
+        <Suspense
+          fallback={
+            <main className="workspace" aria-busy="true">
+              {t.loading}
+            </main>
+          }
+        >
+          <RhythmGame exit={() => move("/", undefined, "push", false)} />
+        </Suspense>
+        <ActionToaster />
+      </>
     );
   }
 
@@ -194,32 +197,21 @@ export default function App() {
         switching={switching}
         move={move}
         switchPersona={switchPersona}
+        loginHref={loginHref}
       />
       <div className="page-viewport">
         <main
           className={page === "welcome" ? "welcome-page" : "workspace"}
           aria-busy={loading}
         >
-          <Feedback
-            error={sessionError}
-            onDismiss={() => setSessionError("")}
-          />
           {loading ? (
             <LoadingStatus />
           ) : accountPage && mode !== "student" ? (
             <Heading title="当前环境未开放账号入口" />
           ) : requiresLogin ? (
             <>
-              <Heading
-                title={
-                  page === "people"
-                    ? t.people
-                    : page === "teams"
-                      ? t.teams
-                      : t.center
-                }
-              />
-              <p className="empty">登录学生账号后可使用此功能。</p>
+              <Heading title={t.center} />
+              <Button onClick={() => navigate(loginHref)}>前往登录</Button>
             </>
           ) : (
             <Fragment key={`${me?.userId ?? ""}:${page}`}>
@@ -248,10 +240,15 @@ export default function App() {
                   {...props}
                   competitionId={competitionId}
                   discovery={discovery}
+                  loginToParticipate={loginToParticipate}
                 />
               )}
               {page === "people" && (
-                <PeoplePage me={me} unfiltered={discovery.profiles} />
+                <PeoplePage
+                  me={me}
+                  unfiltered={discovery.profiles}
+                  loginToParticipate={loginToParticipate}
+                />
               )}
               {page === "center" && (
                 <CenterPage

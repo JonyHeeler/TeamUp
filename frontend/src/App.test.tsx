@@ -277,6 +277,17 @@ describe("TeamUP", () => {
     expect(
       await within(editor).findByRole("textbox", { name: "队伍名称" }),
     ).toHaveValue("城市脉络建模队");
+    await userEvent.click(
+      within(editor).getByRole("button", { name: "添加需求" }),
+    );
+    await userEvent.click(
+      within(editor).getByRole("button", { name: "保存招募" }),
+    );
+    expect(
+      (await within(editor).findByText("请选技能标签或填写期望。")).closest(
+        "[data-sonner-toast]",
+      ),
+    ).not.toBeNull();
     await userEvent.click(within(editor).getByRole("button", { name: "关闭" }));
     await userEvent.click(row().getByRole("button", { name: "下架" }));
     const confirmation = screen.getByRole("dialog", { name: "下架招募" });
@@ -293,7 +304,72 @@ describe("TeamUP", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("uses the direct registration link and lets a new account skip its card", async () => {
+  it("lets a guest browse a team before signing in to apply", async () => {
+    const request = vi.mocked(fetch).getMockImplementation()!;
+    const { userId, nickname } = fixture.personas.captain;
+    const student = { userId, nickname, kind: "student" };
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const path = String(input);
+      if (path.endsWith("/auth/capabilities"))
+        return Response.json({ mode: "student" });
+      if (path.endsWith("/auth/login")) {
+        if (JSON.parse(String(init?.body)).password === "x") {
+          return Response.json(
+            {
+              error: { code: "invalid_credentials", message: "学号或密码错误" },
+            },
+            { status: 401 },
+          );
+        }
+        return Response.json(student);
+      }
+      if (path.endsWith("/auth/logout"))
+        return new Response(null, { status: 204 });
+      return request(input, init);
+    });
+    window.history.replaceState(null, "", "/teams?competition=mcm-icm");
+    render(<App />);
+
+    const user = userEvent.setup();
+    const card = (
+      await screen.findByRole("heading", { name: "城市脉络建模队" })
+    ).closest("article")!;
+    await user.click(within(card).getByRole("button", { name: "查看队伍" }));
+    await user.click(screen.getByRole("button", { name: "登录后申请" }));
+    await user.type(screen.getByLabelText("学号"), "teamupcaptain");
+    await user.type(screen.getByLabelText("TeamUP 密码"), "x");
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    expect(
+      (await screen.findByText("学号或密码错误")).closest(
+        "[data-sonner-toast]",
+      ),
+    ).not.toBeNull();
+    expect(screen.getByLabelText("TeamUP 密码")).toHaveValue("x");
+    await user.clear(screen.getByLabelText("TeamUP 密码"));
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    const account = await screen.findByRole("button", {
+      name: "林舟，账号安全",
+    });
+    expect(window.location.pathname + window.location.search).toBe(
+      "/teams?competition=mcm-icm",
+    );
+    await user.click(account);
+    expect(
+      screen.getByRole("heading", { name: "账号安全" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("当前密码")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "修改密码" }));
+    expect(screen.getByLabelText("当前密码")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "取消" }));
+    expect(screen.queryByLabelText("当前密码")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "退出登录" }));
+    expect(
+      await screen.findByRole("heading", { name: "登录或注册" }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/login");
+  });
+
+  it("automatically registers an unknown student ID using the submitted credentials", async () => {
     const request = vi.mocked(fetch).getMockImplementation()!;
     const student = {
       userId: "new-student",
@@ -304,6 +380,11 @@ describe("TeamUP", () => {
       const path = String(input);
       if (path.endsWith("/auth/capabilities"))
         return Response.json({ mode: "student" });
+      if (path.endsWith("/auth/login"))
+        return Response.json(
+          { error: { code: "student_not_registered", message: "学号未注册" } },
+          { status: 401 },
+        );
       if (path.endsWith("/auth/register"))
         return Response.json(student, { status: 201 });
       if (
@@ -314,7 +395,7 @@ describe("TeamUP", () => {
       }
       return request(input, init);
     });
-    window.history.replaceState(null, "", "/register#token=test-activation");
+    window.history.replaceState(null, "", "/login");
     render(
       <StrictMode>
         <App />
@@ -323,23 +404,29 @@ describe("TeamUP", () => {
 
     const user = userEvent.setup();
     await user.type(await screen.findByLabelText("学号"), "0012345678");
-    await user.type(
-      screen.getByLabelText(/TeamUP 密码/),
-      "Cloud-Wheel-River-272",
-    );
-    expect(window.location.hash).toBe("");
-    await user.click(screen.getByRole("button", { name: "注册" }));
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    expect(
+      await screen.findByText("学号未注册，已为你创建账号"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "让队友认识你" })).toBeVisible();
     const registration = vi
       .mocked(fetch)
       .mock.calls.find(([url]) => String(url).endsWith("/auth/register"));
-    expect(JSON.parse(String(registration?.[1]?.body))).toMatchObject({
+    expect(JSON.parse(String(registration?.[1]?.body))).toEqual({
       studentId: "0012345678",
-      activationToken: "test-activation",
+      password: "",
     });
     await user.click(await screen.findByRole("button", { name: "稍后再说" }));
     expect(
       await screen.findByRole("button", { name: "创建名片" }),
     ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "创建名片" }));
+    expect(
+      await screen.findByRole("button", { name: "公开QQ 号" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    const eyes = screen.getAllByRole("button", { name: /^公开/ });
+    expect(eyes).toHaveLength(6);
+    for (const eye of eyes) expect(eye).toHaveAttribute("aria-pressed", "true");
     expect(
       vi
         .mocked(fetch)

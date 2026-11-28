@@ -58,9 +58,3 @@
 .rhythm-song span:last-child {
   font-family: var(--rhythm-mono);
 }
-
-.rhythm-track-picker [role="status"] {
-  margin-top: 0.45rem;
-  color: var(--rhythm-orange);
-  font-size: 0.8rem;
-}

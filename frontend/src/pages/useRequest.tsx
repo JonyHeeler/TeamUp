@@ -4,7 +4,7 @@ import { copy as t } from "../copy";
 import { showToast } from "../ui/ActionToast";
 
 type ActionFeedback<T> = {
-  success?: string | ((result: T) => string);
+  success?: string | ((result: T) => string | undefined);
   inDialog?: boolean;
 };
 
@@ -44,7 +44,6 @@ export function useResource<T>(request: () => Promise<T>, enabled = true) {
 export function useAction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const revision = useRef(0);
   const writing = useRef(false);
 
@@ -59,7 +58,6 @@ export function useAction() {
   function clear() {
     revision.current += 1;
     setError("");
-    setFieldErrors({});
   }
 
   /** 执行操作并在结果仍有效时更新界面。 */
@@ -85,15 +83,21 @@ export function useAction() {
             typeof feedback.success === "function"
               ? feedback.success(result)
               : feedback.success;
-          showToast(message, "success", feedback.inDialog);
+          if (message) showToast(message, "success", feedback.inDialog);
         }
       }
     } catch (error) {
       if (operation === revision.current) {
         const message = describeError(error);
         setError(message);
-        showToast(message, "error", true);
-        if (error instanceof ApiError) setFieldErrors(error.fields ?? {});
+        const details =
+          error instanceof ApiError ? Object.values(error.fields ?? {}) : [];
+        const description = [...new Set(details)]
+          .filter((detail) => detail !== message)
+          .join("\n");
+        showToast(message, "error", true, {
+          description: description || undefined,
+        });
       }
     } finally {
       if (write) {
@@ -103,21 +107,10 @@ export function useAction() {
     }
   }
 
-  /** 渲染指定字段的校验错误。 */
-  const fieldError = (key: string) => {
-    const message = Object.entries(fieldErrors).find(
-      ([field]) => field === key || field.startsWith(key + "."),
-    )?.[1];
-    return message && <small className="field-error">{message}</small>;
-  };
   return {
     run,
     busy,
     error,
-    setError,
     clear,
-    fieldErrors,
-    setFieldErrors,
-    fieldError,
   };
 }

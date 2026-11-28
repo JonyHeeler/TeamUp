@@ -22,8 +22,6 @@ type Project = NonNullable<ProfileInput["projects"]>[number];
 export default function ProfileEditor({
   profile,
   onChange,
-  fieldError,
-  skillError,
   onSave,
   saveLabel = t.save,
   busy,
@@ -31,8 +29,6 @@ export default function ProfileEditor({
 }: {
   profile: ProfileInput;
   onChange: (profile: ProfileInput) => void;
-  fieldError: (field: string) => ReactNode;
-  skillError?: string;
   onSave: () => void;
   saveLabel?: string;
   busy: boolean;
@@ -47,33 +43,10 @@ export default function ProfileEditor({
   /** 展示资料字段及其公开开关。 */
   const profileSetting = (field: (typeof fields)[number]) => (
     <div className="profile-setting" key={field}>
-      <label>
-        {t[field]}
-        {field === "experience" || field === "competitionIntent" ? (
-          <textarea
-            maxLength={500}
-            value={profile[field] ?? ""}
-            placeholder={fieldHints[field]}
-            onChange={(event) =>
-              onChange({ ...profile, [field]: event.target.value })
-            }
-          />
-        ) : (
-          <input
-            required={["college", "major", "grade"].includes(field)}
-            maxLength={80}
-            value={profile[field] ?? ""}
-            placeholder={fieldHints[field]}
-            onChange={(event) =>
-              onChange({ ...profile, [field]: event.target.value })
-            }
-          />
-        )}
-        {fieldError(field)}
-      </label>
+      <label htmlFor={`profile-${field}`}>{t[field]}</label>
       <Visibility
         label={t[field]}
-        checked={profile.publicFields[field] ?? field === "college"}
+        checked={profile.publicFields[field] !== false}
         onChange={(checked) =>
           onChange({
             ...profile,
@@ -81,6 +54,28 @@ export default function ProfileEditor({
           })
         }
       />
+      {field === "experience" || field === "competitionIntent" ? (
+        <textarea
+          id={`profile-${field}`}
+          maxLength={500}
+          value={profile[field] ?? ""}
+          placeholder={fieldHints[field]}
+          onChange={(event) =>
+            onChange({ ...profile, [field]: event.target.value })
+          }
+        />
+      ) : (
+        <input
+          id={`profile-${field}`}
+          required={["college", "major", "grade"].includes(field)}
+          maxLength={80}
+          value={profile[field] ?? ""}
+          placeholder={fieldHints[field]}
+          onChange={(event) =>
+            onChange({ ...profile, [field]: event.target.value })
+          }
+        />
+      )}
     </div>
   );
 
@@ -95,8 +90,8 @@ export default function ProfileEditor({
       <section className="editor-section" aria-labelledby="profile-basics">
         <h2 id="profile-basics">{t.basicProfile}</h2>
         <div className="form-row profile-basics-row">
-          <label>
-            {t.nickname}
+          <label className="profile-nickname">
+            <span>{t.nickname}</span>
             <input
               required
               maxLength={80}
@@ -106,31 +101,12 @@ export default function ProfileEditor({
                 onChange({ ...profile, nickname: event.target.value })
               }
             />
-            {fieldError("nickname")}
           </label>
-          <div className="profile-contact">
-            <label>
-              {t.qq}
-              <input
-                required
-                maxLength={64}
-                placeholder="填写便于队友联系的 QQ 号"
-                inputMode="numeric"
-                autoComplete="off"
-                value={profile.qq}
-                aria-describedby="qq-privacy"
-                onChange={(event) =>
-                  onChange({ ...profile, qq: event.target.value })
-                }
-              />
-              <small id="qq-privacy" className="consent">
-                {t.qqPrivacy}
-              </small>
-              {fieldError("qq")}
-            </label>
+          <div className="profile-setting">
+            <label htmlFor="profile-qq">{t.qq}</label>
             <Visibility
               label={t.qq}
-              checked={profile.publicFields.qq ?? true}
+              checked={profile.publicFields.qq !== false}
               onChange={(checked) =>
                 onChange({
                   ...profile,
@@ -138,6 +114,22 @@ export default function ProfileEditor({
                 })
               }
             />
+            <input
+              id="profile-qq"
+              required
+              maxLength={64}
+              placeholder="填写便于队友联系的 QQ 号"
+              inputMode="numeric"
+              autoComplete="off"
+              value={profile.qq}
+              aria-describedby="qq-privacy"
+              onChange={(event) =>
+                onChange({ ...profile, qq: event.target.value })
+              }
+            />
+            <small id="qq-privacy" className="consent">
+              {t.qqPrivacy}
+            </small>
           </div>
         </div>
         {fields.filter((field) => field !== "experience").map(profileSetting)}
@@ -152,7 +144,6 @@ export default function ProfileEditor({
               onChange({ ...profile, contribution: event.target.value })
             }
           />
-          {fieldError("contribution")}
         </label>
       </section>
 
@@ -161,7 +152,6 @@ export default function ProfileEditor({
           grouped
           value={profile.skills}
           onChange={(skills) => onChange({ ...profile, skills })}
-          error={skillError}
         />
         <fieldset className="custom-editor">
           <legend>{t.customSkills}</legend>
@@ -210,7 +200,6 @@ export default function ProfileEditor({
               {t.addSkill}
             </Button>
           )}
-          {fieldError("customSkills")}
         </fieldset>
       </div>
 
@@ -220,11 +209,7 @@ export default function ProfileEditor({
         <p className="consent">
           你也可以添加项目，展示参加过的比赛、担任的角色和取得的成果，让其他人更直观地了解你的经历。
         </p>
-        <ProjectEditor
-          projects={projects}
-          setProjects={setProjects}
-          fieldError={fieldError}
-        />
+        <ProjectEditor projects={projects} setProjects={setProjects} />
         {children}
       </section>
 
@@ -248,24 +233,34 @@ function Visibility({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <div className="visibility" role="group" aria-label={label + "可见范围"}>
-      <span className="visibility-caption">可见范围</span>
-      <div className="visibility-options">
-        <button
-          type="button"
-          aria-pressed={checked}
-          onClick={() => onChange(true)}
-        >
-          公开
-        </button>
-        <button
-          type="button"
-          aria-pressed={!checked}
-          onClick={() => onChange(false)}
-        >
-          隐藏
-        </button>
-      </div>
-    </div>
+    <button
+      type="button"
+      className="visibility-eye"
+      aria-label={`公开${label}`}
+      aria-pressed={checked}
+      title={checked ? `隐藏${label}` : `公开${label}`}
+      onClick={() => onChange(!checked)}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="21"
+        height="21"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {checked ? (
+          <>
+            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+            <circle cx="12" cy="12" r="2.5" />
+          </>
+        ) : (
+          <path d="M3.5 10a10.5 10.5 0 0 0 17 0M5.5 12l-2 2.5M9.5 14l-1 3M14.5 14l1 3M18.5 12l2 2.5" />
+        )}
+      </svg>
+    </button>
   );
 }

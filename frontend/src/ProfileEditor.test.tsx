@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import ProfileEditor from "./ProfileEditor";
@@ -30,7 +30,6 @@ it("lets the owner control visibility of required profile fields", async () => {
       <ProfileEditor
         profile={profile}
         onChange={setProfile}
-        fieldError={() => null}
         onSave={() => save(profile)}
         busy={false}
       >
@@ -39,20 +38,16 @@ it("lets the owner control visibility of required profile fields", async () => {
     );
   }
   render(<Editor />);
-  const college = within(screen.getByRole("group", { name: "学院可见范围" }));
-  const major = within(screen.getByRole("group", { name: "专业可见范围" }));
-  const grade = within(screen.getByRole("group", { name: "年级可见范围" }));
-  expect(college.getByRole("button", { name: "公开" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  expect(major.getByRole("button", { name: "隐藏" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await userEvent.click(college.getByRole("button", { name: "隐藏" }));
-  await userEvent.click(major.getByRole("button", { name: "公开" }));
-  await userEvent.click(grade.getByRole("button", { name: "公开" }));
+  const college = screen.getByRole("button", { name: "公开学院" });
+  const major = screen.getByRole("button", { name: "公开专业" });
+  const grade = screen.getByRole("button", { name: "公开年级" });
+  expect(college).toHaveAttribute("aria-pressed", "true");
+  expect(major).toHaveAttribute("aria-pressed", "false");
+  expect(screen.queryByText("可见范围")).not.toBeInTheDocument();
+  await userEvent.click(college);
+  await userEvent.click(major);
+  await userEvent.click(grade);
+  expect(college).toHaveAttribute("aria-pressed", "false");
   await userEvent.click(screen.getByRole("button", { name: "发布名片" }));
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({

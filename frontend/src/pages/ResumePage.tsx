@@ -8,14 +8,7 @@ import {
 } from "./resumeSections";
 import { copy as t } from "../copy";
 import { Tags } from "../SkillFields";
-import {
-  Alert,
-  Back,
-  Feedback,
-  Heading,
-  useResource,
-  type PageProps,
-} from "./shared";
+import { Back, Feedback, Heading, useResource, type PageProps } from "./shared";
 import "./resume.css";
 
 const labels: Record<Section, string> = {
@@ -48,7 +41,6 @@ export default function ResumePage({ me, navigate }: PageProps) {
   const p = profile.data;
   const hasEvidence = !!p && visible.evidence && p.evidenceIds.length > 0;
   const [exporting, setExporting] = useState(false);
-  const [exportError, setExportError] = useState("");
   const [evidence, setEvidence] = useState<{
     urls: string[];
     error: boolean;
@@ -83,7 +75,6 @@ export default function ResumePage({ me, navigate }: PageProps) {
   async function exportResume() {
     if (!p || exporting) return;
     setExporting(true);
-    setExportError("");
     try {
       const { downloadResume } = await import("./resumePdf");
       await downloadResume({
@@ -94,7 +85,7 @@ export default function ResumePage({ me, navigate }: PageProps) {
       });
       showToast("简历 PDF 已导出", "success");
     } catch {
-      setExportError("简历生成失败，请重试。");
+      showToast("简历生成失败，请重试。", "error");
     } finally {
       setExporting(false);
     }
@@ -105,9 +96,9 @@ export default function ResumePage({ me, navigate }: PageProps) {
         <Back label={t.center} onClick={() => navigate("/center")} />
         <Heading title="个人简历" />
         {!me ? (
-          <p>{t.needPersona}</p>
+          <Feedback error={t.needPersona} />
         ) : profile.error ? (
-          <Alert message={profile.error} />
+          <Feedback error={profile.error} />
         ) : !p ? (
           <LoadingStatus />
         ) : (
@@ -151,12 +142,8 @@ export default function ResumePage({ me, navigate }: PageProps) {
               </Button>
             </div>
             {visible.evidence && evidence.error && (
-              <Alert message="经历证明加载失败，请刷新重试，或取消勾选经历证明。" />
+              <Feedback error="经历证明加载失败，请刷新重试，或取消勾选经历证明。" />
             )}
-            <Feedback
-              error={exportError}
-              onDismiss={() => setExportError("")}
-            />
           </div>
         )}
       </div>
