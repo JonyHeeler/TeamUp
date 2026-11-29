@@ -1,3 +1,4 @@
+import { spacing } from "../ui/spacing";
 import type { Recruitment } from "../api/client";
 import { copy as t } from "../copy";
 import CaptainProfile from "../pages/CaptainProfile";
@@ -32,7 +33,7 @@ export function RecruitmentDetails({
       </div>
       <section>
         <h3>队伍介绍</h3>
-        <p className="body-text">{recruitment.background}</p>
+        <p className="body-text">{spacing(recruitment.background)}</p>
       </section>
       {recruitment.requirements.length ? (
         <section className="recruitment-positions" aria-label={t.requirements}>
@@ -45,7 +46,7 @@ export function RecruitmentDetails({
                 )}
                 <Tags skills={item.skills ?? []} />
                 {item.expectation && (
-                  <p className="body-text">{item.expectation}</p>
+                  <p className="body-text">{spacing(item.expectation)}</p>
                 )}
               </li>
             ))}

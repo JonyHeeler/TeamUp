@@ -37,3 +37,17 @@ P0 是今晚演示的验收范围。P1 在看完首轮试用反馈后安排。P2
 | 队长另从名片列表邀请乙加入，乙婉拒 | 队长看到「已婉拒」，双方联系方式继续隐藏。再次点击同一邀请只显示已有状态 |
 
 演示后请队长指出决定邀请谁的那个字段，请候选人指出自己在哪一步同意交换 QQ。这两条反馈分别决定下一轮优先补哪些资料，以及是否需要调整意向按钮的提示。
+## 正式站发布
+
+- 正式入口为 https://letsteamup.xyz/ 。旧入口 https://teamup.jonywang.xyz/ 做 301 跳转，保留路径和查询参数。
+- 使用阿里云 Workbench CLI，杭州 ECS 实例为 `i-bp1ahntujyfywv89tjxl`。先用 `workbench exec --instance-id i-bp1ahntujyfywv89tjxl --command 'systemctl is-active teamup'` 确认目标。
+- 后端工作目录是 `/opt/teamup/backend`，虚拟环境在 `/opt/teamup/runtime`，systemd 单元为 `teamup.service`。正式配置来自 `/etc/teamup/app.env`，来源为 `https://letsteamup.xyz`。MySQL 容器为 `teamup-db`，库为 `teamup_students`。
+- 1Panel OpenResty 容器为 `1Panel-openresty-X1gY`。正式域名配置为 `/opt/1panel/www/conf.d/letsteamup.conf`，静态根目录为宿主机 `/opt/1panel/www/sites/teamup.jonywang.xyz/index`，旧域名跳转配置为同一配置目录的 `teamup.conf`。
+
+### 常规发布顺序
+
+1. 用 `git status --short` 和 `git rev-parse --short HEAD` 记录待发布工作区。在 `frontend` 将 `VITE_TEAMUP_MOCK` 设为 `false`，运行 `npm run build` 和 `npm test`。在 `backend` 运行 `uv run --frozen pytest`。记录失败和跳过项。
+2. 打包 `frontend/dist`、`backend/app`、`backend/migrations`、`backend/alembic.ini`、`backend/pyproject.toml` 和 `backend/uv.lock`。排除本地环境文件、虚拟环境及 Python 缓存。计算 SHA-256，用 `workbench upload <本地包> /tmp/<唯一发布名>.tar.gz --instance-id i-bp1ahntujyfywv89tjxl` 上传，在服务器核对 SHA-256 后解包到 `/opt/teamup/releases/<发布名>`。
+3. 比对线上锁文件和 Alembic 当前版本。依赖变更时另建候选虚拟环境并按锁文件安装，保留原环境供回滚。迁移前在发布目录保存仅管理员可读的 MySQL 备份。使用正式环境变量和候选后端的 Alembic 执行 `upgrade head`，并先检查迁移的回退方式。日常更新复用正式数据库，不执行演示数据初始化。
+4. 暂存前端并保留上一版带哈希的静态资源，避免已打开的页面加载旧资源时报错。保留线上前后端目录后切换新目录，重启 `teamup.service`。只有改动 OpenResty 配置时才需要先执行 `docker exec 1Panel-openresty-X1gY openresty -t`，再执行 `docker exec 1Panel-openresty-X1gY openresty -s reload`。
+5. 从公网通过 HTTPS 验证首页、`/login`、本次修改的页面和 `/api/v1/health/ready`，确认线上返回新构建和预期 API 响应。有路由变更时检查旧域名跳转。失败时恢复上一版文件和运行环境，按本次迁移的回退方案处理数据库，再重启并验收。

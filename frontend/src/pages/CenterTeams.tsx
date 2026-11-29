@@ -8,10 +8,12 @@ import "./center-teams.css";
 
 /** 管理当前用户创建的队伍和招募可见性。 */
 export default function CenterTeams({
+  userId,
   teams,
   loadError,
   onSaved,
 }: {
+  userId: string;
   teams: Recruitment[];
   loadError?: string;
   onSaved: (team: Recruitment) => void;
@@ -30,6 +32,15 @@ export default function CenterTeams({
 
   /** 将 API 确认的队伍写入列表并通知用户。 */
   function saveTeam(team: Recruitment, dismiss: () => void) {
+    if (editor) {
+      try {
+        localStorage.removeItem(
+          `teamup:recruitment-draft:${userId}:${editor === "create" ? "new" : editor.id}`,
+        );
+      } catch {
+        /* Storage may be unavailable. */
+      }
+    }
     onSaved(team);
     dismiss();
   }
@@ -115,6 +126,7 @@ export default function CenterTeams({
               <Feedback error={catalog.error} />
               {catalog.data ? (
                 <RecruitmentEditor
+                  draftKey={`teamup:recruitment-draft:${userId}:${editor === "create" ? "new" : editor.id}`}
                   competitions={catalog.data.items}
                   initialTeam={editor === "create" ? undefined : editor}
                   busy={busy}

@@ -1,5 +1,5 @@
 import { Button } from "../ui/Button";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { showToast } from "../ui/ActionToast";
 import type {
   Competition,
@@ -28,28 +28,64 @@ const newRequirement = (): RequirementDraft => ({
 /** 编辑队伍招募资料和各名额的要求。 */
 export default function RecruitmentEditor({
   competitions,
+  draftKey,
   initialTeam,
   busy,
   onPublish,
 }: {
   competitions: Competition[];
+  draftKey: string;
   initialTeam?: Recruitment;
   busy: boolean;
   onPublish: (team: RecruitmentInput) => void;
 }) {
-  const [competition, setCompetition] = useState(
-    initialTeam?.competition ?? "",
+  const [savedDraft] = useState(() => {
+    try {
+      const value = localStorage.getItem(draftKey);
+      return value ? JSON.parse(value) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [competition, setCompetition] = useState<string>(
+    savedDraft?.competition ?? initialTeam?.competition ?? "",
   );
-  const [teamName, setTeamName] = useState(initialTeam?.teamName ?? "");
-  const [openings, setOpenings] = useState(initialTeam?.openings ?? "");
-  const [requirements, setRequirements] = useState<RequirementDraft[]>(() =>
-    (initialTeam?.requirements ?? []).map((item, index) => ({
-      id: String(index),
-      skills: item.skills ?? [],
-      expectation: item.expectation ?? "",
-    })),
+  const [teamName, setTeamName] = useState<string>(
+    savedDraft?.teamName ?? initialTeam?.teamName ?? "",
   );
-  const [background, setBackground] = useState(initialTeam?.background ?? "");
+  const [openings, setOpenings] = useState<string>(
+    savedDraft?.openings ?? initialTeam?.openings ?? "",
+  );
+  const [requirements, setRequirements] = useState<RequirementDraft[]>(
+    () =>
+      savedDraft?.requirements ??
+      (initialTeam?.requirements ?? []).map((item, index) => ({
+        id: String(index),
+        skills: item.skills ?? [],
+        expectation: item.expectation ?? "",
+      })),
+  );
+  const [background, setBackground] = useState<string>(
+    savedDraft?.background ?? initialTeam?.background ?? "",
+  );
+  const [storageFailed, setStorageFailed] = useState(false);
+  useLayoutEffect(() => {
+    try {
+      localStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          competition,
+          teamName,
+          openings,
+          requirements,
+          background,
+        }),
+      );
+      setStorageFailed(false);
+    } catch {
+      setStorageFailed(true);
+    }
+  }, [draftKey, competition, teamName, openings, requirements, background]);
   const [checked, setChecked] = useState(false);
 
   /** 更新指定位置的招募要求。 */
@@ -205,6 +241,11 @@ export default function RecruitmentEditor({
           添加需求
         </Button>
       </section>
+      <p className="consent" role="status">
+        {storageFailed
+          ? "本机草稿保存失败，请及时保存招募。"
+          : "内容自动保存为本机草稿；点击保存后才会发布或更新招募。"}
+      </p>
       <div className="form-actions">
         <Button tone="blue" disabled={busy}>
           {initialTeam ? "保存招募" : t.create}

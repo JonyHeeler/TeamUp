@@ -166,6 +166,7 @@ export default function CenterPage({
             )}
           </SummaryCard>
           <CenterTeams
+            userId={me.userId}
             teams={dashboard.teams.data?.items ?? []}
             loadError={dashboard.teams.error}
             onSaved={(team) => {

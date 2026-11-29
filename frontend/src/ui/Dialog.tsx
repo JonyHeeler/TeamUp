@@ -19,6 +19,7 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const backdropPress = useRef(false);
   useEffect(() => {
     const dialog = ref.current;
     const trigger = document.activeElement;
@@ -71,8 +72,17 @@ export function Dialog({
         event.preventDefault();
         if (!busy) dismiss();
       }}
+      onPointerDown={(event) => {
+        backdropPress.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (!busy && event.target === event.currentTarget) dismiss();
+        if (
+          !busy &&
+          backdropPress.current &&
+          event.target === event.currentTarget
+        )
+          dismiss();
+        backdropPress.current = false;
       }}
     >
       <div className="dialog-heading">

@@ -1,3 +1,4 @@
+import { spacing } from "../ui/spacing";
 import { Button } from "../ui/Button";
 import { showToast } from "../ui/ActionToast";
 import { useEffect, useState } from "react";
@@ -158,13 +159,13 @@ export default function ResumePage({ me, navigate }: PageProps) {
           {visible.contribution && p.contribution && (
             <section>
               <h2>自我介绍</h2>
-              <p>{p.contribution}</p>
+              <p>{spacing(p.contribution)}</p>
             </section>
           )}
           {visible.competitionIntent && p.competitionIntent && (
             <section>
               <h2>比赛意向</h2>
-              <p>{p.competitionIntent}</p>
+              <p>{spacing(p.competitionIntent)}</p>
             </section>
           )}
           {visible.skills &&
@@ -177,7 +178,7 @@ export default function ResumePage({ me, navigate }: PageProps) {
           {visible.experience && p.experience && (
             <section>
               <h2>经历</h2>
-              <p>{p.experience}</p>
+              <p>{spacing(p.experience)}</p>
             </section>
           )}
           {visible.projects && (p.projects?.length ?? 0) > 0 && (
@@ -185,11 +186,11 @@ export default function ResumePage({ me, navigate }: PageProps) {
               <h2>项目经历</h2>
               {p.projects?.map((project, index) => (
                 <div className="resume-project" key={index}>
-                  <h3>{project.competition}</h3>
+                  <h3>{spacing(project.competition)}</h3>
                   <p>
                     {[project.role, project.award].filter(Boolean).join(" · ")}
                   </p>
-                  {project.description && <p>{project.description}</p>}
+                  {project.description && <p>{spacing(project.description)}</p>}
                 </div>
               ))}
             </section>

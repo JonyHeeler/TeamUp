@@ -1,3 +1,4 @@
+import { spacing } from "../ui/spacing";
 import type { Profile } from "../api/client";
 import { copy as t } from "../copy";
 import EvidenceImage from "../EvidenceImage";
@@ -45,7 +46,7 @@ export function ProfileDetails({
           {profile.contribution && (
             <section>
               <h3>{t.contribution}</h3>
-              <p className="body-text">{profile.contribution}</p>
+              <p className="body-text">{spacing(profile.contribution)}</p>
             </section>
           )}
           {hasSkills && (
@@ -59,20 +60,22 @@ export function ProfileDetails({
       {profile.competitionIntent && (
         <section>
           <h3>{t.competitionIntent}</h3>
-          <p className="body-text">{profile.competitionIntent}</p>
+          <p className="body-text">{spacing(profile.competitionIntent)}</p>
         </section>
       )}
       {(profile.experience || projects.length > 0) && (
         <section>
           <h3>{t.experience}</h3>
           {profile.experience && (
-            <p className="body-text">{profile.experience}</p>
+            <p className="body-text">{spacing(profile.experience)}</p>
           )}
           {projects.length > 0 && (
             <ul className="detail-entries profile-projects" role="list">
               {projects.map((project, index) => (
                 <li key={index}>
-                  {project.competition && <h4>{project.competition}</h4>}
+                  {project.competition && (
+                    <h4>{spacing(project.competition)}</h4>
+                  )}
                   {(project.role || project.award) && (
                     <dl className="profile-project-facts">
                       {projectFacts.map(
@@ -80,14 +83,14 @@ export function ProfileDetails({
                           project[field] && (
                             <div key={field}>
                               <dt>{label}</dt>
-                              <dd>{project[field]}</dd>
+                              <dd>{spacing(project[field])}</dd>
                             </div>
                           ),
                       )}
                     </dl>
                   )}
                   {project.description && (
-                    <p className="body-text">{project.description}</p>
+                    <p className="body-text">{spacing(project.description)}</p>
                   )}
                 </li>
               ))}
@@ -125,7 +128,7 @@ export function ProfileSummary({ profile }: { profile: Profile }) {
           [t.grade, profile.grade || "未填写"],
         ]}
       />
-      <p className="profile-card-summary">{profile.contribution}</p>
+      <p className="profile-card-summary">{spacing(profile.contribution)}</p>
       <Tags
         skills={profile.skills.slice(0, 4)}
         custom={profile.customSkills?.slice(
