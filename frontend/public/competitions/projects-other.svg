@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" fill="none">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="960" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff3e2"/>
+      <stop offset="1" stop-color="#ffdbbc"/>
+    </linearGradient>
+    <linearGradient id="folder" x1="320" y1="185" x2="640" y2="352" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffb46c"/>
+      <stop offset="1" stop-color="#d86740"/>
+    </linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M30 0H0V30" stroke="#914b31" stroke-opacity=".15"/>
+    </pattern>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h960v480H0z"/>
+  <path fill="url(#grid)" d="M30 30h900v420H30z"/>
+  <rect x="30.5" y="30.5" width="899" height="419" rx="22" stroke="#914b31" stroke-opacity=".35"/>
+  <circle cx="480" cy="240" r="175" stroke="#914b31" stroke-opacity=".55" stroke-dasharray="2 8"/>
+  <circle cx="480" cy="240" r="151" fill="#fff8ed" fill-opacity=".6" stroke="#914b31" stroke-opacity=".25"/>
+  <path d="M235 240h490M480 76v328" stroke="#914b31" stroke-opacity=".35" stroke-dasharray="5 6"/>
+  <g stroke="#91432b" stroke-width="2">
+    <path d="M322 328V172a16 16 0 0 1 16-16h100l29 29h139a16 16 0 0 1 16 16v127Z" fill="#ef9860"/>
+    <rect x="370" y="138" width="124" height="143" rx="10" fill="#fff7eb" transform="rotate(-12 432 210)"/>
+    <rect x="464" y="125" width="116" height="151" rx="10" fill="#fff7eb" transform="rotate(12 522 200)"/>
+    <path d="m505 165 43 9m-47 9 33 7m-37 11 43 9" stroke-linecap="round"/>
+    <path d="M314 231a14 14 0 0 1 14-16h304a14 14 0 0 1 14 16l-15 104a16 16 0 0 1-16 14H345a16 16 0 0 1-16-14Z" fill="url(#folder)"/>
+    <rect x="433" y="262" width="94" height="42" rx="8" fill="#fff2dd"/>
+    <path d="M462 283h36m-18-10v20" stroke-linecap="round"/>
+  </g>
+  <g fill="#e2844d" stroke="#fff7eb" stroke-width="2">
+    <circle cx="305" cy="240" r="6"/>
+    <circle cx="655" cy="240" r="6"/>
+  </g>
+  <g fill="#88432c" font-family="monospace" font-size="14" letter-spacing="3">
+    <text x="57" y="76">TEAMUP</text>
+    <text x="903" y="416" text-anchor="end">PROJECTS &amp; OTHER</text>
+  </g>
+</svg>

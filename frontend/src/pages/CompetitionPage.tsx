@@ -1,4 +1,5 @@
 import { Button } from "../ui/Button";
+import ModelingIntro from "./ModelingIntro";
 import { Back, teamsHref, type Navigate } from "./shared";
 
 /** 按比赛编号显示官方赛题介绍。 */
@@ -10,42 +11,28 @@ export default function CompetitionPage({
   navigate: Navigate;
 }) {
   return (
-    <article className="competition-detail">
+    <article
+      className={
+        id === "mcm-icm"
+          ? "competition-detail modeling-detail"
+          : "competition-detail"
+      }
+    >
       <Back label="返回首页" onClick={() => navigate("/")} />
-      {id === "mcm-icm" ? <ModelingIntro /> : <AgentIntro />}
+      {id === "mcm-icm" && <ModelingIntro />}
+      {id === "ai-agent-campus" && <AgentIntro />}
+      {id === "projects-other" && (
+        <>
+          <h1 tabIndex={-1}>项目与其他</h1>
+          <p className="competition-lead">
+            为课题研究、产品开发、校园活动和其他项目寻找队友。
+          </p>
+        </>
+      )}
       <Button tone="blue" onClick={() => navigate(teamsHref(id))}>
-        查看该赛事的队伍
+        {id === "projects-other" ? "查看项目队伍" : "查看该赛事的队伍"}
       </Button>
     </article>
-  );
-}
-
-/** 展示美赛的简介和参与方式。 */
-function ModelingIntro() {
-  return (
-    <>
-      <p className="competition-eyebrow">MCM / ICM</p>
-      <h1 tabIndex={-1}>美赛</h1>
-      <p className="competition-lead">用数学建模回应真实世界的问题。</p>
-      <h2>关于比赛</h2>
-      <p>
-        美国大学生数学建模竞赛（MCM）及交叉学科建模竞赛（ICM）由 COMAP
-        举办。参赛队围绕开放性问题展开分析、建立模型并提交解决方案报告。
-      </p>
-      <h2>组队时可以聊什么</h2>
-      <p>
-        从问题分析、数据处理、模型求解到论文写作，提前交流各自擅长的工作与协作方式，找到能一起探索问题的伙伴。
-      </p>
-      <p>
-        <a
-          href="https://contest.comap.org/undergraduate/contests/mcm/instructions.php"
-          target="_blank"
-          rel="noreferrer"
-        >
-          查看 COMAP 官方规则与最新赛程 ↗
-        </a>
-      </p>
-    </>
   );
 }
 

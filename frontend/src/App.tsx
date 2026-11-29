@@ -64,7 +64,7 @@ export default function App() {
   const [path, search] = location.href.split("?");
   const accountPage = accountPages.get(path);
   const competitionPageId = path.match(
-    /^\/competitions\/(mcm-icm|ai-agent-campus)$/,
+    /^\/competitions\/(mcm-icm|ai-agent-campus|projects-other)$/,
   )?.[1];
   const page = competitionPageId
     ? "competition"

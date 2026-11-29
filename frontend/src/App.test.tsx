@@ -444,9 +444,9 @@ describe("TeamUP", () => {
         "“一拍即合 TeamUP”是西南财经大学 AI 智能体 + 协会开发的竞赛组队平台。",
       ),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "关于我们" }));
+    await userEvent.click(screen.getByRole("button", { name: "关于与反馈" }));
     expect(window.location.pathname).toBe("/about");
-    expect(screen.getByRole("heading", { name: "关于我们" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "关于与反馈" })).toHaveFocus();
     await userEvent.click(screen.getByRole("button", { name: "返回首页" }));
     expect(window.location.pathname).toBe("/");
     expect(screen.getByRole("heading", { name: "平台介绍" })).toHaveFocus();
@@ -464,9 +464,9 @@ describe("TeamUP", () => {
     await userEvent.click(await screen.findByRole("button", { name: /美赛/ }));
     expect(window.location.pathname).toBe("/competitions/mcm-icm");
     expect(screen.getByRole("heading", { name: "美赛" })).toHaveFocus();
-    expect(screen.getByRole("link", { name: /COMAP/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /COMAP 官方规则/ })).toHaveAttribute(
       "href",
-      "https://contest.comap.org/undergraduate/contests/mcm/instructions.php",
+      "https://www.contest.comap.com/undergraduate/contests/mcm/instructions.html",
     );
     await userEvent.click(
       screen.getByRole("button", { name: "查看该赛事的队伍" }),
@@ -665,6 +665,7 @@ describe("TeamUP", () => {
     for (const [name, file] of [
       [/美赛/, "mcm-icm.svg"],
       [/AI 智能体/, "ai-agent-campus.svg"],
+      [/项目与其他/, "projects-other.svg"],
       [/其他赛事/, "default.svg"],
     ] as const) {
       const card = await screen.findByRole("button", { name });
@@ -673,6 +674,12 @@ describe("TeamUP", () => {
         "/competitions/" + file,
       );
     }
+    await userEvent.click(screen.getByRole("button", { name: /项目与其他/ }));
+    expect(
+      await screen.findByRole("heading", { name: "项目与其他" }),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "查看项目队伍" }));
+    expect(window.location.search).toBe("?competition=projects-other");
   });
 
   it("shows published recruitments newest first even if the response is unsorted", async () => {

@@ -26,6 +26,7 @@
     100%/1.5 Smartisan,
     sans-serif;
   font-synthesis: none;
+  text-autospace: normal;
   --ink: #1d1d1f;
   --muted: #5e5e64;
   --action: #0062c4;
@@ -54,6 +55,7 @@ input,
 textarea,
 select {
   font: inherit;
+  text-autospace: inherit;
 }
 ::file-selector-button {
   font: inherit;

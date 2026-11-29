@@ -8,6 +8,7 @@ import { Feedback, type Navigate } from "./shared";
 const competitionCovers = new Map([
   ["mcm-icm", "mcm-icm.svg"],
   ["ai-agent-campus", "ai-agent-campus.svg"],
+  ["projects-other", "projects-other.svg"],
 ]);
 
 /** 为比赛卡片选择封面图。 */

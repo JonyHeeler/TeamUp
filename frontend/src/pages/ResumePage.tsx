@@ -3,7 +3,9 @@ import { showToast } from "../ui/ActionToast";
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import {
+  resumeMetadata,
   resumeSections as sections,
+  resumeSite,
   type ResumeSection as Section,
 } from "./resumeSections";
 import { copy as t } from "../copy";
@@ -151,16 +153,7 @@ export default function ResumePage({ me, navigate }: PageProps) {
         <article className="resume-sheet" aria-label="简历预览">
           <header>
             <h1>{name.trim() || p.nickname}</h1>
-            <p>
-              {[
-                visible.college && p.college,
-                visible.major && p.major,
-                visible.grade && p.grade,
-                visible.qq && p.qq && `QQ ${p.qq}`,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
+            <p>{resumeMetadata(p, visible)}</p>
           </header>
           {visible.contribution && p.contribution && (
             <section>
@@ -228,7 +221,9 @@ function ResumeCredit() {
   return (
     <footer>
       <img src="/brand/high-five-mark.svg" alt="" />
-      <span>一拍即合 TeamUP</span>
+      <span>
+        一拍即合 TeamUP · <a href={resumeSite.url}>{resumeSite.domain}</a>
+      </span>
     </footer>
   );
 }

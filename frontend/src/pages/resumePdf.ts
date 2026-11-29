@@ -3,7 +3,11 @@ import type { Content, TDocumentDefinitions } from "pdfmake/interfaces";
 import type { OwnProfile } from "../api/client";
 import { copy as t } from "../copy";
 
-import type { ResumeSection } from "./resumeSections";
+import {
+  resumeMetadata,
+  resumeSite,
+  type ResumeSection,
+} from "./resumeSections";
 
 type ResumeExport = {
   name: string;
@@ -59,21 +63,12 @@ export async function downloadResume({
       : "",
   ]);
 
-  const metadata = [
-    visible.college && profile.college,
-    visible.major && profile.major,
-    visible.grade && profile.grade,
-    visible.qq && profile.qq && `QQ ${profile.qq}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
   const content: Content[] = [
     {
       unbreakable: true,
       stack: [
         { text: displayName, fontSize: 28, color: ink },
-        ...(metadata ? [{ text: metadata, style: "metadata" }] : []),
+        { text: resumeMetadata(profile, visible), style: "metadata" },
         {
           canvas: [
             {
@@ -180,7 +175,10 @@ export async function downloadResume({
             columns: [
               { svg: logo, width: 17 },
               {
-                text: "一拍即合 TeamUP",
+                text: [
+                  "一拍即合 TeamUP · ",
+                  { text: resumeSite.domain, link: resumeSite.url },
+                ],
                 width: "auto",
                 fontSize: 8,
                 color: muted,

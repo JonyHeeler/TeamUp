@@ -54,6 +54,7 @@ export default function Welcome({
                 "遇到合适的队伍或队友，可以发一条击掌申请。对方同意后，双方可在申请详情里查看彼此的联系方式。祝组队顺利、顺利比赛。"
               }
             </p>
+            <p>点击下方按钮了解我们的团队以及如何向我们提出反馈意见。</p>
             <div>
               <Button type="button" onClick={onAbout}>
                 {copy.about}

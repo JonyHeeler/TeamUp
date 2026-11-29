@@ -8,6 +8,11 @@
   line-height: 1.7;
 }
 
+.about-feedback-intro {
+  margin-top: 1rem;
+  line-height: 1.8;
+}
+
 .about-association {
   margin-block: clamp(2rem, 5vw, 3.5rem);
 }

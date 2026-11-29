@@ -11,7 +11,7 @@ export const copy = {
   noProfile: "还没有发布名片。",
   competitionIntent: "比赛意向",
   welcome: "欢迎",
-  about: "关于我们",
+  about: "关于与反馈",
   backHome: "返回首页",
   profile: "编辑个人信息",
   editProfile: "编辑名片",

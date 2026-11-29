@@ -32,6 +32,154 @@
 .competition-detail > button:last-child {
   margin-top: 2rem;
 }
+
+:root:has(.modeling-detail) {
+  background: #f7f7f5;
+}
+
+.modeling-detail {
+  --guide-line: #e6e6e2;
+  max-width: 64rem;
+  padding-block: 0;
+  color: #282927;
+  font-size: clamp(1rem, 0.9rem + 0.45vw, 1.25rem);
+  line-height: 1.7;
+}
+
+.modeling-detail p {
+  max-width: none;
+  line-height: inherit;
+}
+
+.modeling-detail .competition-eyebrow {
+  margin-top: 0.625rem;
+  font-size: 0.875rem;
+}
+
+.modeling-detail .competition-lead {
+  font-size: inherit;
+}
+
+.modeling-detail > section {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.modeling-detail h2 {
+  margin-top: 0;
+  font-size: clamp(1.5rem, 1.05rem + 1.65vw, 2.25rem);
+  line-height: 1.3;
+}
+
+.modeling-detail h3 {
+  margin: 1.4em 0 0;
+  font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
+  line-height: 1.4;
+}
+
+.modeling-detail ul {
+  margin: 0.5em 0 0;
+  padding-inline-start: 1.7em;
+}
+
+.modeling-table {
+  width: 100%;
+  margin-block: 1em;
+  border-collapse: collapse;
+  text-align: start;
+  line-height: 1.5;
+  font-size: 0.95em;
+}
+
+.modeling-table th,
+.modeling-table td {
+  padding: 0.65em 0.65em 0.65em 0;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.modeling-table tr:not(tbody tr:last-child) {
+  border-bottom: 1px solid var(--guide-line);
+}
+
+.modeling-table th:first-child {
+  width: 18%;
+}
+
+.modeling-table tbody th {
+  font-weight: 400;
+}
+
+.modeling-detail .modeling-panel {
+  padding: 0 clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid var(--guide-line);
+  border-radius: 1rem;
+}
+
+.modeling-detail .modeling-entries {
+  margin: 1em 0;
+  list-style: none;
+}
+
+.modeling-detail .modeling-examples {
+  padding: 0;
+}
+
+.modeling-entries > li {
+  padding-block: 1.15em;
+}
+
+.modeling-entries > li + li {
+  border-top: 1px solid var(--guide-line);
+}
+
+.modeling-entries h3 {
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.modeling-entries p {
+  margin-top: 0.35em;
+}
+
+.modeling-tag {
+  display: inline-block;
+  margin-top: 0.45em;
+  padding: 0.15em 0.65em;
+  border-radius: 999px;
+  background: #eaeae7;
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+.modeling-tag--blue,
+.modeling-roles > li:nth-child(1) > .modeling-tag {
+  color: #075587;
+  background: #d7e9f7;
+}
+
+.modeling-roles > li:nth-child(2) > .modeling-tag {
+  color: #17663b;
+  background: #d4efdd;
+}
+
+.modeling-roles > li:nth-child(3) > .modeling-tag {
+  color: #6535a0;
+  background: #e9def5;
+}
+
+.modeling-roles h3 {
+  margin-top: 0.35em;
+}
+
+.modeling-detail .modeling-schedule-title {
+  font-size: 1em;
+}
+
+.modeling-source {
+  font-size: 0.85em;
+}
+
 .team-competition {
   color: var(--muted);
   font-size: 0.875rem;

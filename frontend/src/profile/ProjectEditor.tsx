@@ -26,6 +26,43 @@ export default function ProjectEditor({
           <legend>
             {t.project} {index + 1}
           </legend>
+          <div className="project-editor-actions">
+            {projects.length > 1 && (
+              <label>
+                顺序
+                <select
+                  aria-label={`项目 ${index + 1} 的顺序`}
+                  value={index}
+                  onChange={(event) => {
+                    const reordered = [...projects];
+                    const [moved] = reordered.splice(index, 1);
+                    reordered.splice(Number(event.target.value), 0, moved);
+                    setAddedIndex(undefined);
+                    setProjects(reordered);
+                  }}
+                >
+                  {projects.map((_, position) => (
+                    <option key={position} value={position}>
+                      第 {position + 1} 位
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button
+              className="project-remove"
+              type="button"
+              aria-label={t.removeProject + " " + (index + 1)}
+              onClick={() => {
+                setAddedIndex(undefined);
+                setProjects(
+                  projects.filter((_, position) => position !== index),
+                );
+              }}
+            >
+              删除项目
+            </button>
+          </div>
           {projectFields.map(([field, label]) => {
             const props = {
               value: project[field] ?? "",
@@ -44,7 +81,7 @@ export default function ProjectEditor({
                 ),
             };
             return (
-              <label key={field}>
+              <label key={field} className={`project-field-${field}`}>
                 {label}
                 {field === "description" ? (
                   <textarea {...props} maxLength={500} />
@@ -58,17 +95,6 @@ export default function ProjectEditor({
               </label>
             );
           })}
-          <Button
-            type="button"
-
-            aria-label={t.removeProject + " " + (index + 1)}
-            onClick={() => {
-              setAddedIndex(undefined);
-              setProjects(projects.filter((_, position) => position !== index));
-            }}
-          >
-            {t.removeProject}
-          </Button>
         </fieldset>
       ))}
       {projects.length < 20 && (

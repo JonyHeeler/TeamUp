@@ -78,6 +78,9 @@
   grid-area: 1 / 1 / 2 / 3;
   padding-right: 5.1rem;
 }
+.auth-password input::-ms-reveal {
+  display: none;
+}
 .auth-reveal {
   position: relative;
   grid-area: 1 / 2 / 2 / 3;
@@ -198,7 +201,11 @@
   line-height: 1.7;
 }
 .onboarding-content .auth-actions {
+  gap: 0.75rem 1rem;
   margin-top: 0.6rem;
+}
+.onboarding-content .auth-link {
+  flex: 0 0 auto;
 }
 .onboarding-content .button span {
   margin-inline-start: 0.25rem;

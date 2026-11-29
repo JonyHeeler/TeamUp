@@ -11,6 +11,7 @@ class CompetitionName(NamedTuple):
 OFFICIAL_COMPETITIONS = {
     "mcm-icm": CompetitionName("美赛", "MCM / ICM"),
     "ai-agent-campus": CompetitionName("AI 智能体+ 大赛校赛", "AI Agent+ Campus Contest"),
+    "projects-other": CompetitionName("项目与其他", "Projects & Other"),
 }
 OFFICIAL_COMPETITION_NAMES = tuple(
     competition.name for competition in OFFICIAL_COMPETITIONS.values()

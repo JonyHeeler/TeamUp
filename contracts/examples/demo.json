@@ -10,6 +10,11 @@
         "id": "ai-agent-campus",
         "name": "AI 智能体+ 大赛校赛",
         "nameEn": "AI Agent+ Campus Contest"
+      },
+      {
+        "id": "projects-other",
+        "name": "项目与其他",
+        "nameEn": "Projects & Other"
       }
     ]
   },
