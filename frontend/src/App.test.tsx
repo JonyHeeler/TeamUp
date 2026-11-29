@@ -377,9 +377,9 @@ describe("TeamUP", () => {
     await userEvent.click(await screen.findByRole("button", { name: /美赛/ }));
     expect(window.location.pathname).toBe("/competitions/mcm-icm");
     expect(screen.getByRole("heading", { name: "美赛" })).toHaveFocus();
-    expect(screen.getByRole("link", { name: /COMAP/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /COMAP 官方规则/ })).toHaveAttribute(
       "href",
-      "https://contest.comap.org/undergraduate/contests/mcm/instructions.php",
+      "https://www.contest.comap.com/undergraduate/contests/mcm/instructions.html",
     );
     await userEvent.click(
       screen.getByRole("button", { name: "查看该赛事的队伍" }),
