@@ -73,11 +73,11 @@
     --follow-through-x: 13px;
     transform-origin: 481px 544px;
   }
-  .high-five-orange,
-  .high-five-blue {
+  .is-animated .high-five-orange,
+  .is-animated .high-five-blue {
     animation: high-five-swing 700ms both;
   }
-  .high-five-burst {
+  .is-animated .high-five-burst {
     transform-origin: 329px 276px;
     animation: high-five-impact 700ms both;
   }

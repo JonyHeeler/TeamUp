@@ -20,12 +20,6 @@
   margin-top: 0.75rem;
   line-height: 1.8;
 }
-.competition-detail .competition-eyebrow {
-  margin-top: 2rem;
-  color: var(--muted);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
 .competition-detail .competition-lead {
   font-size: 1.25rem;
 }
@@ -49,11 +43,6 @@
 .modeling-detail p {
   max-width: none;
   line-height: inherit;
-}
-
-.modeling-detail .competition-eyebrow {
-  margin-top: 0.625rem;
-  font-size: 0.875rem;
 }
 
 .modeling-detail .competition-lead {

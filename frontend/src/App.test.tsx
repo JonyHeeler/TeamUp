@@ -463,8 +463,12 @@ describe("TeamUP", () => {
     ).not.toBeInTheDocument();
     await userEvent.click(await screen.findByRole("button", { name: /美赛/ }));
     expect(window.location.pathname).toBe("/competitions/mcm-icm");
-    expect(screen.getByRole("heading", { name: "美赛" })).toHaveFocus();
-    expect(screen.getByRole("link", { name: /COMAP 官方规则/ })).toHaveAttribute(
+    expect(
+      screen.getByRole("heading", { name: "“美赛” MCM/ICM" }),
+    ).toHaveFocus();
+    expect(
+      screen.getByRole("link", { name: /COMAP 官方规则/ }),
+    ).toHaveAttribute(
       "href",
       "https://www.contest.comap.com/undergraduate/contests/mcm/instructions.html",
     );
@@ -664,7 +668,7 @@ describe("TeamUP", () => {
     render(<App />);
     for (const [name, file] of [
       [/美赛/, "mcm-icm.svg"],
-      [/AI 智能体/, "ai-agent-campus.svg"],
+      [/AI“智能体/, "ai-agent-campus.svg"],
       [/项目与其他/, "projects-other.svg"],
       [/其他赛事/, "default.svg"],
     ] as const) {
@@ -757,13 +761,13 @@ describe("TeamUP", () => {
   it("opens the AI competition introduction and its filtered teams", async () => {
     render(<App />);
     await userEvent.click(
-      await screen.findByRole("button", { name: /AI 智能体\+ 大赛校赛/ }),
+      await screen.findByRole("button", { name: /AI“智能体 \+”校赛/ }),
     );
     expect(window.location.pathname).toBe("/competitions/ai-agent-campus");
     expect(
-      screen.getByRole("heading", { name: "AI 智能体+ 大赛校赛" }),
+      screen.getByRole("heading", { name: "AI“智能体 +”校赛" }),
     ).toHaveFocus();
-    expect(screen.getByText(/以学校发布的正式通知为准/)).toBeInTheDocument();
+    expect(screen.getByText(/比赛正在筹备中/)).toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", { name: "查看该赛事的队伍" }),
     );
@@ -786,7 +790,7 @@ describe("TeamUP", () => {
     expect(screen.getByRole("heading", { name: "找队伍" })).toHaveFocus();
     expect(await screen.findByText("城市脉络建模队")).toBeInTheDocument();
     expect(screen.getByText("校园借用助手队")).toBeInTheDocument();
-    await chooseFilter("按比赛筛选", "AI 智能体+ 大赛校赛");
+    await chooseFilter("按比赛筛选", "AI“智能体 +”校赛");
     expect(screen.queryByText("城市脉络建模队")).not.toBeInTheDocument();
     expect(screen.getByText("校园借用助手队")).toBeInTheDocument();
     expect(screen.getByLabelText("按技能筛选")).toBeInTheDocument();

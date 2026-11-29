@@ -1,8 +1,16 @@
+import { useEffect, useState } from "react";
+
+let lastPlayed = 0;
+
 /** 绘制欢迎页的击掌图形。 */
 export default function HighFiveScene() {
+  const [animate] = useState(() => Date.now() - lastPlayed >= 15_000);
+  useEffect(() => {
+    if (animate) lastPlayed = Date.now();
+  }, [animate]);
   return (
     <svg
-      className="high-five-art"
+      className={`high-five-art${animate ? " is-animated" : ""}`}
       viewBox="0 0 640 674"
       width={640}
       height={674}

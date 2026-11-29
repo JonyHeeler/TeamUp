@@ -3,12 +3,12 @@
     "items": [
       {
         "id": "mcm-icm",
-        "name": "美赛",
+        "name": "“美赛” MCM/ICM",
         "nameEn": "MCM / ICM"
       },
       {
         "id": "ai-agent-campus",
-        "name": "AI 智能体+ 大赛校赛",
+        "name": "AI“智能体 +”校赛",
         "nameEn": "AI Agent+ Campus Contest"
       },
       {
@@ -150,7 +150,7 @@
       {
         "id": "10000000-0000-4000-8000-000000000001",
         "ownerId": "00000000-0000-4000-8000-000000000001",
-        "competition": "美赛",
+        "competition": "“美赛” MCM/ICM",
         "teamName": "城市脉络建模队",
         "isPublished": true,
         "teamNumber": "20261124001",
@@ -177,7 +177,7 @@
       {
         "id": "10000000-0000-4000-8000-000000000002",
         "ownerId": "00000000-0000-4000-8000-000000000001",
-        "competition": "AI 智能体+ 大赛校赛",
+        "competition": "AI“智能体 +”校赛",
         "teamName": "校园借用助手队",
         "isPublished": true,
         "teamNumber": "20261124002",

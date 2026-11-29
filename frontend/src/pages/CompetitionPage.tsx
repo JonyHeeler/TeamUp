@@ -40,17 +40,10 @@ export default function CompetitionPage({
 function AgentIntro() {
   return (
     <>
-      <p className="competition-eyebrow">AI AGENT+</p>
-      <h1 tabIndex={-1}>AI 智能体+ 大赛校赛</h1>
+      <h1 tabIndex={-1}>AI“智能体 +”校赛</h1>
       <p className="competition-lead">
-        围绕智能体创意，寻找一起探索和实践的队友。
+        比赛正在筹备中，我们会在有消息之后第一时间通知大家。
       </p>
-      <h2>从想法到协作</h2>
-      <p>
-        无论你擅长场景研究、开发实现，还是设计与展示，都可以在这里介绍自己的想法和希望承担的工作，与感兴趣的同学组队。
-      </p>
-      <h2>比赛信息</h2>
-      <p>报名时间、参赛要求和赛程请以学校发布的正式通知为准。</p>
     </>
   );
 }

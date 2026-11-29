@@ -103,8 +103,7 @@ function GuideTable({
 export default function ModelingIntro() {
   return (
     <>
-      <p className="competition-eyebrow">MCM / ICM</p>
-      <h1 tabIndex={-1}>美赛</h1>
+      <h1 tabIndex={-1}>“美赛” MCM/ICM</h1>
       <p className="competition-lead">
         从六道现实问题中选一道，和队友一起建模、验证方案，并在规定时间内提交一篇英文论文。
       </p>

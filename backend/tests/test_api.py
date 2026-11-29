@@ -254,7 +254,7 @@ def test_student_account_lifecycle(migrated_database, monkeypatch):
             f"{BASE}/recruitments",
             headers={"Origin": origin, "X-CSRF-Token": csrf},
             json={
-                "competition": "美赛",
+                "competition": "“美赛” MCM/ICM",
                 "teamName": "预览队",
                 "background": "需要数据分析同学",
                 "requirements": [{"skills": ["data-analysis"]}],
@@ -317,7 +317,7 @@ def publish(client, team_name):
     response = post(
         client,
         "/recruitments",
-        competition="  美赛  ",
+        competition="  “美赛” MCM/ICM  ",
         teamName=team_name,
         openings="1",
         requirements=[{"skills": ["data-analysis", "data-analysis"]}],
@@ -325,7 +325,7 @@ def publish(client, team_name):
     )
     assert response.status_code == 201, response.text
     assert response.json()["skills"] == ["data-analysis"]
-    assert response.json()["competition"] == "美赛"
+    assert response.json()["competition"] == "“美赛” MCM/ICM"
     assert response.json()["createdAt"].endswith("Z")
     return response.json()["id"]
 
