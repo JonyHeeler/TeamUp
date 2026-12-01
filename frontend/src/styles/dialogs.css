@@ -1,8 +1,7 @@
 .dialog {
   width: min(49rem, calc(100% - 1.5rem));
   max-height: calc(100dvh - 1.5rem);
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
   border: 0;
   border-radius: var(--radius);
   padding: 0;
@@ -10,13 +9,15 @@
   background: var(--paper);
   box-shadow: 0 1.5rem 4rem #1d1d1f38;
 }
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
 .dialog::backdrop {
   background: #17192362;
 }
 .dialog-heading {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -32,8 +33,12 @@
   flex: none;
 }
 .dialog-content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: clamp(1rem, 4vw, 1.75rem);
   display: grid;
+  align-content: start;
   gap: 0.875rem;
 }
 .detail-entries {

@@ -3,6 +3,7 @@ import type { ProfileInput } from "../api/client";
 import { copy as t } from "../copy";
 import { Button } from "../ui/Button";
 import { projectFields } from "./fields";
+import ProjectOrderDialog from "./ProjectOrderDialog";
 
 type Project = NonNullable<ProfileInput["projects"]>[number];
 
@@ -15,8 +16,30 @@ export default function ProjectEditor({
   setProjects: (projects: Project[]) => void;
 }) {
   const [addedIndex, setAddedIndex] = useState<number>();
+  const [sorting, setSorting] = useState(false);
   return (
     <div className="custom-editor">
+      <div className="project-list-actions">
+        {projects.length < 20 && (
+          <Button
+            type="button"
+            onClick={() => {
+              setAddedIndex(projects.length);
+              setProjects([
+                ...projects,
+                { competition: "", role: "", award: "", description: "" },
+              ]);
+            }}
+          >
+            {t.addProject}
+          </Button>
+        )}
+        {projects.length > 1 && (
+          <Button type="button" onClick={() => setSorting(true)}>
+            调整项目顺序
+          </Button>
+        )}
+      </div>
       {projects.map((project, index) => (
         <fieldset
           className="project-editor"
@@ -26,43 +49,18 @@ export default function ProjectEditor({
           <legend>
             {t.project} {index + 1}
           </legend>
-          <div className="project-editor-actions">
-            {projects.length > 1 && (
-              <label>
-                顺序
-                <select
-                  aria-label={`项目 ${index + 1} 的顺序`}
-                  value={index}
-                  onChange={(event) => {
-                    const reordered = [...projects];
-                    const [moved] = reordered.splice(index, 1);
-                    reordered.splice(Number(event.target.value), 0, moved);
-                    setAddedIndex(undefined);
-                    setProjects(reordered);
-                  }}
-                >
-                  {projects.map((_, position) => (
-                    <option key={position} value={position}>
-                      第 {position + 1} 位
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <button
-              className="project-remove"
-              type="button"
-              aria-label={t.removeProject + " " + (index + 1)}
-              onClick={() => {
-                setAddedIndex(undefined);
-                setProjects(
-                  projects.filter((_, position) => position !== index),
-                );
-              }}
-            >
-              删除项目
-            </button>
-          </div>
+          <button
+            className="icon-button project-remove"
+            type="button"
+            aria-label={t.removeProject + " " + (index + 1)}
+            title={t.removeProject}
+            onClick={() => {
+              setAddedIndex(undefined);
+              setProjects(projects.filter((_, position) => position !== index));
+            }}
+          >
+            <span aria-hidden="true">×</span>
+          </button>
           {projectFields.map(([field, label]) => {
             const props = {
               value: project[field] ?? "",
@@ -97,20 +95,15 @@ export default function ProjectEditor({
           })}
         </fieldset>
       ))}
-      {projects.length < 20 && (
-        <Button
-          type="button"
-
-          onClick={() => {
-            setAddedIndex(projects.length);
-            setProjects([
-              ...projects,
-              { competition: "", role: "", award: "", description: "" },
-            ]);
+      {sorting && (
+        <ProjectOrderDialog
+          names={projects.map((project) => project.competition)}
+          close={() => setSorting(false)}
+          apply={(order) => {
+            setAddedIndex(undefined);
+            setProjects(order.map((index) => projects[index]));
           }}
-        >
-          {t.addProject}
-        </Button>
+        />
       )}
     </div>
   );

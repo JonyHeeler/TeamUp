@@ -87,123 +87,135 @@ export default function ProfileEditor({
         onSave();
       }}
     >
-      <section className="editor-section" aria-labelledby="profile-basics">
-        <h2 id="profile-basics">{t.basicProfile}</h2>
-        <div className="form-row profile-basics-row">
-          <label className="profile-nickname">
-            <span>{t.nickname}</span>
-            <input
-              required
-              maxLength={80}
-              placeholder="填写希望队友看到的称呼"
-              value={profile.nickname ?? ""}
-              onChange={(event) =>
-                onChange({ ...profile, nickname: event.target.value })
-              }
-            />
-          </label>
-          <div className="profile-setting">
-            <label htmlFor="profile-qq">{t.qq}</label>
-            <Visibility
-              label={t.qq}
-              checked={profile.publicFields.qq !== false}
-              onChange={(checked) =>
-                onChange({
-                  ...profile,
-                  publicFields: { ...profile.publicFields, qq: checked },
-                })
-              }
-            />
-            <input
-              id="profile-qq"
-              required
-              maxLength={64}
-              placeholder="填写便于队友联系的 QQ 号"
-              inputMode="numeric"
-              autoComplete="off"
-              value={profile.qq}
-              aria-describedby="qq-privacy"
-              onChange={(event) =>
-                onChange({ ...profile, qq: event.target.value })
-              }
-            />
-            <small id="qq-privacy" className="consent">
-              {t.qqPrivacy}
-            </small>
-          </div>
-        </div>
-        {fields.filter((field) => field !== "experience").map(profileSetting)}
-        <label>
-          {t.contribution}
-          <textarea
-            required
-            maxLength={500}
-            placeholder="介绍你的特长、能承担的任务，以及希望如何与队友合作。"
-            value={profile.contribution}
-            onChange={(event) =>
-              onChange({ ...profile, contribution: event.target.value })
-            }
-          />
-        </label>
-      </section>
-
-      <div className="editor-section">
-        <Skills
-          grouped
-          value={profile.skills}
-          onChange={(skills) => onChange({ ...profile, skills })}
-        />
-        <fieldset className="custom-editor">
-          <legend>{t.customSkills}</legend>
-          {customSkills.map((item, index) => (
-            <div className="custom-skill-row" key={index}>
+      <div className="profile-main">
+        <section className="editor-section" aria-labelledby="profile-basics">
+          <h2 id="profile-basics">{t.basicProfile}</h2>
+          <div className="form-row profile-basics-row">
+            <label className="profile-nickname">
+              <span>{t.nickname}</span>
               <input
-                aria-label={t.customSkills + " " + (index + 1)}
-                maxLength={32}
-                value={item}
+                required
+                maxLength={80}
+                placeholder="填写希望队友看到的称呼"
+                value={profile.nickname ?? ""}
                 onChange={(event) =>
+                  onChange({ ...profile, nickname: event.target.value })
+                }
+              />
+            </label>
+            <div className="profile-setting">
+              <label htmlFor="profile-qq">{t.qq}</label>
+              <Visibility
+                label={t.qq}
+                checked={profile.publicFields.qq !== false}
+                onChange={(checked) =>
                   onChange({
                     ...profile,
-                    customSkills: customSkills.map((skill, position) =>
-                      position === index ? event.target.value : skill,
-                    ),
+                    publicFields: { ...profile.publicFields, qq: checked },
                   })
                 }
               />
+              <input
+                id="profile-qq"
+                required
+                maxLength={64}
+                placeholder="填写便于队友联系的 QQ 号"
+                inputMode="numeric"
+                autoComplete="off"
+                value={profile.qq}
+                aria-describedby="qq-privacy"
+                onChange={(event) =>
+                  onChange({ ...profile, qq: event.target.value })
+                }
+              />
+              <small id="qq-privacy" className="consent">
+                {t.qqPrivacy}
+              </small>
+            </div>
+          </div>
+          <div className="form-row profile-basics-row">
+            {fields
+              .filter(
+                (field) =>
+                  field !== "experience" && field !== "competitionIntent",
+              )
+              .map(profileSetting)}
+          </div>
+          {profileSetting("competitionIntent")}
+          <label>
+            {t.contribution}
+            <textarea
+              required
+              maxLength={500}
+              placeholder="介绍你的特长、能承担的任务，以及希望如何与队友合作。"
+              value={profile.contribution}
+              onChange={(event) =>
+                onChange({ ...profile, contribution: event.target.value })
+              }
+            />
+          </label>
+        </section>
+
+        <div className="editor-section">
+          <Skills
+            grouped
+            value={profile.skills}
+            onChange={(skills) => onChange({ ...profile, skills })}
+          />
+          <fieldset className="custom-editor">
+            <legend>{t.customSkills}</legend>
+            {customSkills.map((item, index) => (
+              <div className="custom-skill-row" key={index}>
+                <input
+                  aria-label={t.customSkills + " " + (index + 1)}
+                  maxLength={32}
+                  value={item}
+                  onChange={(event) =>
+                    onChange({
+                      ...profile,
+                      customSkills: customSkills.map((skill, position) =>
+                        position === index ? event.target.value : skill,
+                      ),
+                    })
+                  }
+                />
+                <Button
+                  type="button"
+
+                  aria-label={
+                    t.removeImage + " " + t.customSkills + " " + (index + 1)
+                  }
+                  onClick={() =>
+                    onChange({
+                      ...profile,
+                      customSkills: customSkills.filter(
+                        (_, position) => position !== index,
+                      ),
+                    })
+                  }
+                >
+                  {t.removeImage}
+                </Button>
+              </div>
+            ))}
+            {customSkills.length < 12 && (
               <Button
                 type="button"
 
-                aria-label={
-                  t.removeImage + " " + t.customSkills + " " + (index + 1)
-                }
                 onClick={() =>
-                  onChange({
-                    ...profile,
-                    customSkills: customSkills.filter(
-                      (_, position) => position !== index,
-                    ),
-                  })
+                  onChange({ ...profile, customSkills: [...customSkills, ""] })
                 }
               >
-                {t.removeImage}
+                {t.addSkill}
               </Button>
-            </div>
-          ))}
-          {customSkills.length < 12 && (
-            <Button
-              type="button"
-
-              onClick={() =>
-                onChange({ ...profile, customSkills: [...customSkills, ""] })
-              }
-            >
-              {t.addSkill}
-            </Button>
-          )}
-        </fieldset>
+            )}
+          </fieldset>
+        </div>
       </div>
-
-      <section className="editor-section" aria-labelledby="experience-heading">
+      <section
+        className="editor-section profile-experience"
+        aria-labelledby="experience-heading"
+      >
         <h2 id="experience-heading">{t.experience}</h2>
         {profileSetting("experience")}
         <p className="consent">

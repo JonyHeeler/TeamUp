@@ -2,14 +2,9 @@
   transform: translateY(-2px) rotate(135deg);
 }
 
-.skill-filter-dialog[open] {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
 .skill-filter-dialog .dialog-content {
-  min-height: 0;
+  overflow: hidden;
+  align-content: stretch;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 0;
   padding: 0;
