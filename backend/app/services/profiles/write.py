@@ -85,7 +85,7 @@ def put_profile(db: Session, user_id: str, data: dict[str, Any]) -> dict[str, An
         db.add(Contact(user_id=user_id, qq=qq))
     else:
         contact.qq = qq
-    profile = db.get(Profile, user_id)
+    profile = db.get(Profile, user_id, with_for_update=True)
     creating = profile is None
     if not profile:
         profile = Profile(user_id=user_id)
@@ -114,9 +114,9 @@ def put_profile(db: Session, user_id: str, data: dict[str, Any]) -> dict[str, An
 
 def set_visibility(db: Session, user_id: str, listed: bool) -> dict[str, Any]:
     """Change discovery visibility without overwriting profile edits."""
-    profile = db.get(Profile, user_id)
+    profile = db.get(Profile, user_id, with_for_update=True)
     if not profile:
         raise missing()
     profile.listed = listed
     db.commit()
-    return {"listed": listed}
+    return {"listed": listed, "moderationHidden": profile.moderation_hidden}

@@ -5,6 +5,7 @@ import type {
   IntentInput,
   Me,
   OwnProfile,
+  OwnRecruitment,
   Persona,
   Profile,
   ProfileInput,
@@ -41,7 +42,7 @@ export const httpApi = {
     request<OwnProfile>("/me/profile", write("PUT", body)),
   /** Changes whether the current profile is discoverable. */
   setProfileVisibility: (listed: boolean) =>
-    request<{ listed: boolean }>(
+    request<Schemas["OwnProfileVisibility"]>(
       "/me/profile/visibility",
       write("PATCH", { listed }),
     ),
@@ -51,19 +52,20 @@ export const httpApi = {
       `/recruitments${search ? `?${new URLSearchParams({ search })}` : ""}`,
     ),
   /** Lists the current user recruitments. */
-  ownRecruitments: () => request<{ items: Recruitment[] }>("/me/recruitments"),
+  ownRecruitments: () =>
+    request<Schemas["OwnRecruitmentList"]>("/me/recruitments"),
   /** Updates a recruitment. */
   updateRecruitment: (id: string, body: RecruitmentInput) =>
-    request<Recruitment>(`/recruitments/${id}`, write("PUT", body)),
+    request<OwnRecruitment>(`/recruitments/${id}`, write("PUT", body)),
   /** Changes a recruitment publication state. */
   setRecruitmentVisibility: (id: string, isPublished: boolean) =>
-    request<Recruitment>(
+    request<OwnRecruitment>(
       `/recruitments/${id}/visibility`,
       write("PATCH", { isPublished }),
     ),
   /** Creates a recruitment. */
   createRecruitment: (body: RecruitmentInput) =>
-    request<Recruitment>("/recruitments", write("POST", body)),
+    request<OwnRecruitment>("/recruitments", write("POST", body)),
   /** Lists the current user intents. */
   intents: () => request<{ items: Intent[] }>("/me/intents"),
   /** Loads an intent detail. */

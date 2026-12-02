@@ -28,6 +28,7 @@ export default function EditProfilePage({
   const { run, busy, error } = useAction();
   const [profile, setProfile] = useState<ProfileInput | null>(null);
   const [creating, setCreating] = useState(false);
+  const [moderated, setModerated] = useState(false);
   const [proofs, setProofs] = useState<EvidenceDraft[]>([]);
   const [preparingImages, setPreparingImages] = useState(false);
   const active = useRef(false);
@@ -41,6 +42,7 @@ export default function EditProfilePage({
             const {
               userId: _userId,
               listed: _listed,
+              moderationHidden,
               evidenceIds,
               ...details
             } = await api.ownProfile();
@@ -53,6 +55,7 @@ export default function EditProfilePage({
                 qq: details.qq ?? "",
               },
               evidenceIds,
+              moderationHidden,
               isNew: false,
             };
           } catch (error) {
@@ -77,13 +80,15 @@ export default function EditProfilePage({
                 },
               },
               evidenceIds: [],
+              moderationHidden: false,
               isNew: "kind" in me,
             };
           }
         },
-        ({ draft, evidenceIds, isNew }) => {
+        ({ draft, evidenceIds, isNew, moderationHidden }) => {
           setProfile(draft);
           setCreating(isNew);
+          setModerated(Boolean(moderationHidden));
           setProofs(evidenceIds.map((id) => ({ id })));
         },
         false,
@@ -121,6 +126,9 @@ export default function EditProfilePage({
     <>
       <Back label={t.center} onClick={() => navigate("/center")} />
       <Heading title={creating ? "创建个人名片" : t.profile} />
+      {moderated && (
+        <p className="consent">名片已被管理员隐藏。你仍可编辑并保存。</p>
+      )}
       {!me ? (
         <Feedback error={t.needPersona} />
       ) : profile ? (

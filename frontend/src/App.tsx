@@ -23,14 +23,16 @@ import CenterPage from "./pages/CenterPage";
 import EditProfilePage from "./pages/EditProfilePage";
 import ResumePage from "./pages/ResumePage";
 import CompetitionPage from "./pages/CompetitionPage";
-import AuthPages, { type AuthPage } from "./pages/AuthPages";
+import AuthPages, { hasAdminAccess, type AuthPage } from "./pages/AuthPages";
 import { Heading, describeError, type Navigate } from "./pages/shared";
 import "./style.css";
 import "./ui/motion.css";
 
 const RhythmGame = lazy(() => import("./rhythm/RhythmGame"));
+const AdminPage = lazy(() => import("./admin/AdminPage"));
 
 const pages = new Map([
+  ["/admin", "admin"],
   ["/about", "about"],
   ["/teams", "teams"],
   ["/teams/new", "center"],
@@ -157,11 +159,12 @@ export default function App() {
 
   const props = { me, navigate };
   const sessionPage = ["profile", "resume", "center"].includes(page);
+  const adminPage = page === "admin";
   const discoveryPage = page === "people" || page === "teams";
   const loading =
     switching ||
     ((restoring || mode === null) &&
-      (sessionPage || discoveryPage || Boolean(accountPage)));
+      (sessionPage || discoveryPage || adminPage || Boolean(accountPage)));
   const requiresLogin = mode === "student" && sessionPage && !me;
   const loginHref =
     sessionPage || discoveryPage || accountPage === "security"
@@ -169,6 +172,17 @@ export default function App() {
       : "/login";
   const loginToParticipate =
     mode === "student" && !me ? () => navigate(loginHref) : undefined;
+
+  function loseAdminAccess() {
+    if (!hasAdminAccess(me)) return;
+    const userId = me.userId;
+    setMe({ ...me, isAdmin: false });
+    void api.me().then(
+      (user) =>
+        setMe((current) => (current?.userId === userId ? user : current)),
+      () => setMe((current) => (current?.userId === userId ? null : current)),
+    );
+  }
 
   if (path === "/rhythm") {
     return (
@@ -227,6 +241,38 @@ export default function App() {
                   navigate={navigate}
                 />
               )}
+              {adminPage &&
+                (mode !== "student" ? (
+                  <Heading title="当前环境未开放管理后台" />
+                ) : !me ? (
+                  <AuthPages
+                    page="admin-login"
+                    me={null}
+                    setMe={setMe}
+                    navigate={navigate}
+                  />
+                ) : hasAdminAccess(me) ? (
+                  <Suspense fallback={<LoadingStatus />}>
+                    <AdminPage
+                      me={me}
+                      navigate={navigate}
+                      onAccessLost={loseAdminAccess}
+                      onChange={() => {
+                        discovery.invalidateProfiles();
+                        discovery.invalidateRecruitments();
+                        if (dashboard.data) void dashboard.refresh(true);
+                      }}
+                    />
+                  </Suspense>
+                ) : (
+                  <>
+                    <Heading title="管理后台" />
+                    <p>当前账号没有管理后台权限。</p>
+                    <Button onClick={() => navigate("/center/security")}>
+                      前往账号安全
+                    </Button>
+                  </>
+                ))}
               {page === "welcome" && (
                 <WelcomePage navigate={navigate} discovery={discovery} />
               )}

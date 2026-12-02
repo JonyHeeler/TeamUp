@@ -26,6 +26,7 @@ class SessionUser(User):
 # Identify the current authenticated student.
 class StudentSessionUser(User):
     kind: Literal["student"] = "student"
+    isAdmin: bool = False
 
 
 # Advertise the authentication mode the browser can use.

@@ -71,7 +71,9 @@ export default function AppHeader({
           </span>
         </button>
         <nav aria-label={t.navigation} data-tab={activeTab}>
-          <span className="nav-indicator" aria-hidden="true" />
+          {page !== "admin" && (
+            <span className="nav-indicator" aria-hidden="true" />
+          )}
           <button
             aria-current={
               ["welcome", "competition", "about"].includes(page)
@@ -167,7 +169,7 @@ export default function AppHeader({
                   <path d="M5 19a7.2 7.2 0 0 1 14 0" />
                 </svg>
               </button>
-            ) : page !== "login" ? (
+            ) : page !== "login" && page !== "admin" ? (
               <button
                 type="button"
                 className="account-entry"

@@ -16,6 +16,7 @@ def recruitment_target(db: Session, user_id: str, data: dict[str, Any]) -> Recru
     recruitment = db.get(Recruitment, data.get("recruitmentId"), with_for_update=True)
     if (
         not recruitment
+        or recruitment.moderation_hidden
         or recruitment.competition not in OFFICIAL_COMPETITION_NAMES
         or not visible_member(db, recruitment.owner_id)
     ):
@@ -38,7 +39,7 @@ def create_intent(db: Session, user_id: str, data: dict[str, Any]) -> tuple[dict
         candidate_id == owner
         or not candidate
         or not visible_member(db, candidate_id)
-        or (kind != "apply" and not candidate.listed)
+        or (kind != "apply" and (not candidate.listed or candidate.moderation_hidden))
     ):
         raise invalid("对方名片不可用，或不能向自己发起击掌")
     contacts = db.scalars(select(Contact.user_id).where(Contact.user_id.in_((owner, candidate_id))))

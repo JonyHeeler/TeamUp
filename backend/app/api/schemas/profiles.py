@@ -73,6 +73,7 @@ class Profile(ProfileFields):
     """Return the owner's full editable profile and saved image IDs."""
 
     listed: bool
+    moderationHidden: bool | None = Field(default=None, exclude_if=lambda hidden: not hidden)
     userId: str
     nickname: str
     qq: str | None
@@ -107,3 +108,9 @@ class ProfileVisibility(DTO):
     """Change whether a profile appears in public discovery."""
 
     listed: bool
+
+
+class OwnProfileVisibility(ProfileVisibility):
+    """Return the owner's discovery preference and moderation state."""
+
+    moderationHidden: bool | None = Field(default=None, exclude_if=lambda hidden: not hidden)

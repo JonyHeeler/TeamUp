@@ -111,15 +111,6 @@ Remove-Item Env:VITE_TEAMUP_MOCK
 
 结束演示后，可在根目录执行 `docker compose stop`。本地数据库保存在 Docker 卷中。学号账号的本机试用、核验和密码重置见 [账号系统运行说明](docs/account-system.md)。
 
-## 演示流程
-
-1. 切到队长林舟，从比赛目录打开「美赛」，创建队伍并为招募名额填入技能与分工。
-2. 切到同学许言，在个人中心编辑名片，填写虚构 QQ 和经历，将经历设为不公开，再向林舟的队伍申请加入。
-3. 切回林舟，在个人中心接受申请。先查看许言的演示 QQ，再切回许言，在同一条申请中查看林舟的演示 QQ。
-4. 由林舟邀请周禾加入队伍，切到周禾婉拒，再切回林舟确认结果与联系方式的可见状态。
-
-已有演示库可以在 `backend` 目录运行 `uv run python -m app.seed --fill-profiles`，为仍使用旧版预置简介的角色补齐演示名片。比赛目录维护在 [赛事配置](backend/app/competitions.py)。
-
 ## 目录结构
 
 ~~~text
@@ -135,23 +126,19 @@ TeamUp/
 └── .env.example   # 本地环境变量模板
 ~~~
 
-## 开发与验证
+## 开发规范
 
-在 `frontend` 目录检查格式、运行测试并构建。
+开发规范没有固定的，也没有最好的。我们希望代码尽可能做到易维护、易拓展、易迁移、易阅读。
 
-~~~powershell
-npm run format:check
-npm test
-npm run build
-~~~
+1. **解耦与复用**　尽量采用面向对象的设计，封装可复用的类和函数。单个模块建议控制在 200 行以内。
+2. **模块化开发与运行**　每个模块封装在自己所属的包内。
+3. **类和函数的注释**　每个类和函数都应写明用途。函数内部可以省略注释。
+4. **代码组织**　工具、Schema 等不同功能的代码，放在同一目录下的不同模块中。
 
-在 `backend` 目录检查代码并运行测试。
+## 提交规范
 
-~~~powershell
-uv run ruff check .
-uv run --frozen pytest
-~~~
-
-MySQL 集成测试需要把 `TEAMUP_TEST_DATABASE_URL` 指向空的专用测试库。测试会迁移该库，并在结束时撤销本轮迁移。
-
-修改接口后，在 `backend` 目录运行 `uv run python -m app.export_openapi` 导出 [OpenAPI 契约](contracts/openapi.json)，再在 `frontend` 目录运行 `npm run generate:api` 更新 TypeScript 类型。[演示样例](contracts/examples/demo.json)用于前端测试，[意向响应样例](contracts/examples/intent-responses.json)覆盖待回应、同意、婉拒及第三方访问被拒绝的情况。
+1. **同步主分支**　开发前拉取最新的 `main` 分支，只修改自己负责的模块。发生冲突时先沟通。
+2. **通过合并请求提交**　开新分支，测试通过后提交并发起合并请求。**禁止自己审批通过合并请求。**
+3. **控制提交内容**　个人测试代码、`.vscode`、日志、数据和截图等留在本地。对命名统一的测试产物、日志、数据等自动生成内容，在 `.gitignore` 中添加有针对性的规则。
+4. **统一分支命名**　修复用 `fix/修改内容`，新增功能用 `feat/新增功能`。
+5. **小步提交**　每次提交尽量只包含一个功能，避免一次提交过多代码。

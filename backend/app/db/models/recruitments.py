@@ -9,6 +9,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    false,
 )
 from sqlalchemy.dialects.mysql import CHAR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -32,6 +33,7 @@ class Recruitment(Base):
     competition: Mapped[str] = mapped_column(String(80))
     team_name: Mapped[str] = mapped_column(String(80))
     is_published: Mapped[bool] = mapped_column(Boolean, server_default="1")
+    moderation_hidden: Mapped[bool] = mapped_column(Boolean, server_default=false())
     team_number: Mapped[str] = mapped_column(CHAR(11, charset="ascii", collation="ascii_bin"))
     openings: Mapped[str | None] = mapped_column(String(40))
     background: Mapped[str] = mapped_column("task", String(1200))

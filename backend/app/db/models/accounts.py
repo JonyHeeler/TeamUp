@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Enum, ForeignKey, Index, Integer, String
+from sqlalchemy import Boolean, Enum, ForeignKey, Index, Integer, String, false
 from sqlalchemy.dialects.mysql import CHAR, VARCHAR
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -22,6 +22,7 @@ class StudentAccount(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(Enum("active", "suspended", name="account_status"))
     verified_at: Mapped[datetime | None] = mapped_column(utc_type)
+    is_admin: Mapped[bool] = mapped_column(Boolean, server_default=false())
 
 
 class AccountChallenge(Base):
@@ -62,6 +63,22 @@ class AccountAuditEvent(Base):
     id: Mapped[str] = mapped_column(uuid_type, primary_key=True)
     user_id: Mapped[str | None] = mapped_column(uuid_type, ForeignKey("users.id"))
     event: Mapped[str] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(utc_type)
+
+
+class AdminAuditEvent(Base):
+    """Record an operator's action and target without storing credentials."""
+
+    __tablename__ = "admin_audit_events"
+    __table_args__ = (Index("ix_admin_audit_created", "created_at", "id"), table_options)
+    id: Mapped[str] = mapped_column(uuid_type, primary_key=True)
+    actor_id: Mapped[str | None] = mapped_column(uuid_type, ForeignKey("users.id"))
+    action: Mapped[str] = mapped_column(String(40))
+    target_user_id: Mapped[str | None] = mapped_column(uuid_type, ForeignKey("users.id"))
+    target_recruitment_id: Mapped[str | None] = mapped_column(
+        uuid_type, ForeignKey("recruitments.id")
+    )
+    reason: Mapped[str | None] = mapped_column(String(250))
     created_at: Mapped[datetime] = mapped_column(utc_type)
 
 

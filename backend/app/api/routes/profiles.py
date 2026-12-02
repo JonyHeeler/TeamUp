@@ -77,7 +77,8 @@ def put_profile(data: s.ProfileInput, user: str = Depends(current_user), db: Ses
 
 @router.patch(
     "/me/profile/visibility",
-    response_model=s.ProfileVisibility,
+    response_model=s.OwnProfileVisibility,
+    response_model_exclude_defaults=True,
     responses=errors(401, 403, 404, 422, 503),
 )
 def profile_visibility(

@@ -34,6 +34,7 @@ def profile_data(profile: Profile, private: bool = False) -> dict[str, Any]:
         result["projects"] = profile.projects or []
     if private:
         result["listed"] = profile.listed
+        result["moderationHidden"] = profile.moderation_hidden
         result["publicFields"] = {
             "qq": profile.show_qq,
             **{
@@ -48,7 +49,7 @@ def list_profiles(
     db: Session, skill: str | None = None, *, member_view: bool = True
 ) -> list[dict[str, Any]]:
     """List public profiles filtered by skill."""
-    query = select(Profile).where(Profile.listed.is_(True))
+    query = select(Profile).where(Profile.listed.is_(True), Profile.moderation_hidden.is_(False))
     if get_settings().auth_mode == "student":
         query = query.where(active_account(Profile.user_id))
     profiles = list(db.scalars(query.order_by(Profile.user_id)))
@@ -84,7 +85,11 @@ def get_evidence(db: Session, user_id: str, image_id: str, viewer_id: str | None
         .where(ProfileEvidence.user_id == user_id, ProfileEvidence.id == image_id)
     )
     if viewer_id != user_id:
-        query = query.where(Profile.show_experience.is_(True), Profile.listed.is_(True))
+        query = query.where(
+            Profile.show_experience.is_(True),
+            Profile.listed.is_(True),
+            Profile.moderation_hidden.is_(False),
+        )
     if get_settings().auth_mode == "student":
         query = query.where(active_account(ProfileEvidence.user_id))
     image = db.scalar(query)
@@ -98,7 +103,10 @@ def get_profile(
 ) -> dict[str, Any]:
     """Read the public or owner view of a profile."""
     profile = db.get(Profile, user_id)
-    if not profile or (not private and (not profile.listed or not visible_member(db, user_id))):
+    if not profile or (
+        not private
+        and (not profile.listed or profile.moderation_hidden or not visible_member(db, user_id))
+    ):
         raise missing()
     result = profile_data(profile, private) if private else public_data(db, profile, member_view)
     if private:

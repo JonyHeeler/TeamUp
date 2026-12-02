@@ -37,7 +37,9 @@ export default function CenterPage({
 }) {
   const ownProfile = dashboard?.profile.data;
   const listed = ownProfile?.listed;
-  const publicProfile = listed ? dashboard?.publicProfile.data : null;
+  const moderated = ownProfile?.moderationHidden;
+  const publicProfile =
+    listed && !moderated ? dashboard?.publicProfile.data : null;
   const [previewOpen, setPreviewOpen] = useState(false);
   const [intent, setIntent] = useState<IntentDetail | null>(null);
   const { busy, run, clear } = useAction();
@@ -52,13 +54,29 @@ export default function CenterPage({
         update((current) => ({
           ...current,
           profile: current.profile.data
-            ? { data: { ...current.profile.data, listed: result.listed } }
+            ? {
+                data: {
+                  ...current.profile.data,
+                  listed: result.listed,
+                  moderationHidden: result.moderationHidden,
+                },
+              }
             : current.profile,
-          publicProfile: result.listed ? current.publicProfile : { data: null },
+          publicProfile:
+            result.listed && !result.moderationHidden
+              ? current.publicProfile
+              : { data: null },
         }));
         void refresh();
       },
-      { success: (result) => (result.listed ? "名片已上架" : "名片已下架") },
+      {
+        success: (result) =>
+          result.moderationHidden
+            ? "已保存名片公开设置"
+            : result.listed
+              ? "名片已上架"
+              : "名片已下架",
+      },
     );
   }
   /** 打开意向详情。 */
@@ -139,7 +157,13 @@ export default function CenterPage({
                   </Button>
                   {ownProfile && (
                     <Button disabled={visibility.busy} onClick={toggleProfile}>
-                      {listed ? "下架名片" : "上架名片"}
+                      {moderated
+                        ? listed
+                          ? "设为下架"
+                          : "设为上架"
+                        : listed
+                          ? "下架名片"
+                          : "上架名片"}
                     </Button>
                   )}
                 </div>
@@ -153,6 +177,11 @@ export default function CenterPage({
           >
             {dashboard.profile.error ? (
               <Feedback error={dashboard.profile.error} />
+            ) : moderated ? (
+              <p className="consent">
+                名片已被管理员隐藏。解除隐藏后将按你的设置
+                {listed ? "上架" : "保持下架"}。
+              </p>
             ) : ownProfile && !listed ? (
               <p className="consent">
                 名片已下架，其他同学无法在找队友中看到你。

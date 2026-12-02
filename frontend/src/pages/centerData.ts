@@ -25,7 +25,9 @@ export async function loadDashboard(userId: string) {
   const ownProfile = loadOwnProfile();
   const [profile, publicProfile, teams, requests] = await Promise.allSettled([
     ownProfile,
-    ownProfile.then((entry) => (entry?.listed ? api.profile(userId) : null)),
+    ownProfile.then((entry) =>
+      entry?.listed && !entry.moderationHidden ? api.profile(userId) : null,
+    ),
     api.ownRecruitments(),
     api.intents(),
   ]);
