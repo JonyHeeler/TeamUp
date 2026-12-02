@@ -1,53 +1,37 @@
-# TeamUP 第一阶段产品目标
+# TeamUP 开发指南
 
-比赛详情页的比赛标题上方不要添加英文副标题。
+一拍即合 TeamUP 服务西南财经大学的竞赛组队。队长从参赛项目出发，说明名额、技能和分工；同学通过招募找队，也可以公开名片让队长按技能找到自己。站内处理申请、邀请和个人击掌，双方同意后转到 QQ 沟通。
 
-## 今晚要验证什么
+## 改动前先定位模块
 
-校内竞赛组队有两种常见需求。队长知道队里缺一个会做数据分析的人，却不知道谁有时间。想参赛的同学有相关经验，却未必愿意在大群里公开自荐。TeamUP 让队长发布招募，也让同学发布可被发现的个人名片，双方看到合适的对象后再决定是否联系。
-
-**2026 年 11 月 23 日的 Demo 目标**是让两位同学在同一台设备上分饰队长和候选人，三分钟内走通一次「发现合适的人或队 → 表达意向 → 对方同意 → 交换演示联系方式」。成功标准是他们能说清队伍缺谁、同学能做什么，以及谁能在什么时候看到联系方式。
-
-参考站首页的部分竞赛卡片可直接进入对应比赛的组队页。组队页将目标比赛、招募人数和能力需求拆成独立字段。今晚借用这个做法，让浏览者一眼看出「参加什么比赛、缺什么人」，并提供按技能找同学的入口。[竞赛信息门户](https://competition.thirdplayer.cn/index.html) · [寻找队友](https://competition.thirdplayer.cn/team.html)
-
-## 功能优先级矩阵
-
-P0 是今晚演示的验收范围。P1 在看完首轮试用反馈后安排。P2 保留为后续讨论。工作量按单机演示估算，小表示单个表单或列表即可完成，中表示要联动多个视图或身份。
-
-| 优先级 | 功能 | 对组队的价值 | 工作量 | 交付边界 |
-| --- | --- | --- | --- | --- |
-| P0 | 发布招募、找队伍 | 同学能判断自己是否适合 | 小 | 队长填写比赛、队伍名、缺口人数、技能标签和任务说明。发布后立即出现在「找队伍」 |
-| P0 | 发布个人名片、找队友 | 队长可以主动物色人选 | 小 | 名片展示昵称、技能和可承担的任务。专业、年级、经历选填，由本人勾选公开字段。队长可按技能筛选并用相同字段比较候选人 |
-| P0 | 申请加入、邀请入队 | 任一方都能迈出第一步 | 中 | 申请指向一条招募，邀请指向一位候选人和一条自己的招募。收件人可同意或婉拒，发件人能看到结果 |
-| P0 | 双方同意后查看联系方式 | 有意合作的人能转到 QQ 沟通，也能避免意外公开 | 中 | 发起按钮旁说明同意后的可见范围。对方接受后，仅这对演示身份可在该意向详情中查看彼此的虚构 QQ |
-| P1 | 扩充主页与筛选 | 验证大家实际依据哪些信息选队友 | 中 | 根据反馈再加作品链接、可投入时间或组合筛选 |
-| P1 | 招募帖下公开问答 | 让多人复用有关分工、时间等问题的答复 | 中 | 先验证是否有重复提问。若开放评论，同时设计举报、隐藏和处理入口 |
-| P2 | 赛事日历、动态广场、导师资源 | 服务找队友以外的需求 | 另估 | 待明确使用场景和维护人后再排期 |
-
-沟通统一转到站外 QQ。站内只处理意向和结果，聊天记录、消息推送均在本阶段范围之外。
-
-## 现场验收
-
-| 操作 | 应看到的结果 |
+| 要改什么 | 从哪里看 |
 | --- | --- |
-| 以队长身份发布「数学建模队，缺 1 名数据分析队友，负责清洗问卷数据」 | 在「找队伍」能看到这条招募，比赛、缺口和具体任务清楚可见 |
-| 以同学甲发布名片，勾选「数据分析」，填写经历并关闭其公开开关 | 队长按「数据分析」能找到甲。甲的公开卡片和详情均隐藏该经历及 QQ |
-| 甲从上述招募发出申请，刷新，再切换到队长身份 | 甲看到一条「待回应」，队长收到同一条申请。双方此时都看不到对方 QQ |
-| 队长同意甲的申请，分别切回甲和无关同学乙查看 | 队长和甲能在意向详情看到彼此的演示 QQ。乙在公开页面看不到双方 QQ |
-| 队长另从名片列表邀请乙加入，乙婉拒 | 队长看到「已婉拒」，双方联系方式继续隐藏。再次点击同一邀请只显示已有状态 |
+| 赛事目录、比赛详情、找队伍与找队友 | 后端赛事资料在 `backend/app/competitions.py`，技能定义和匹配分别在 `skills.py` 和 `services/skill_search.py`。前端页面在 `frontend/src/pages/`，导航从 `App.tsx` 和 `ui/` 追踪。比赛详情页的比赛标题上方不要添加英文副标题。 |
+| 招募与个人名片 | 前端编辑和展示组件在 `frontend/src/recruitment/`、`ProfileEditor.tsx` 和 `profile/`。后端 `backend/app/services/recruitments.py` 管招募，`services/profiles/` 管名片读写、公开字段和证明材料。 |
+| 申请、邀请与个人击掌 | `backend/app/services/intents.py` 处理发起和回应，`intent_views.py` 决定查看者能读到什么。前端入口在招募和名片详情，收发记录与回应界面在 `pages/IntentLists.tsx`、`pages/IntentDialog.tsx`。 |
+| 账号、权限与管理 | `backend/app/services/accounts/` 管账号和会话，`api/dependencies.py` 校验请求身份和权限。管理功能集中在前端 `frontend/src/admin/` 和后端 `api/routes/admin.py`、`services/admin.py`。账号流程见 [账号说明](docs/account-system.md)。 |
+| 接口与持久化 | `backend/app/api/routes/` 接收请求，`api/schemas/` 定义输入输出，业务逻辑放在 `services/`。SQLAlchemy 模型在 `db/models/`，表结构变更要在 `backend/migrations/versions/` 新增 Alembic 迁移，兼顾已有数据。 |
 
-演示后请队长指出决定邀请谁的那个字段，请候选人指出自己在哪一步同意交换 QQ。这两条反馈分别决定下一轮优先补哪些资料，以及是否需要调整意向按钮的提示。
-## 正式站发布
+## 改动时守住的边界
 
-- 正式入口为 https://letsteamup.xyz/ 。旧入口 https://teamup.jonywang.xyz/ 做 301 跳转，保留路径和查询参数。
-- 使用阿里云 Workbench CLI，杭州 ECS 实例为 `i-bp1ahntujyfywv89tjxl`。先用 `workbench exec --instance-id i-bp1ahntujyfywv89tjxl --command 'systemctl is-active teamup'` 确认目标。
-- 后端工作目录是 `/opt/teamup/backend`，虚拟环境在 `/opt/teamup/runtime`，systemd 单元为 `teamup.service`。正式配置来自 `/etc/teamup/app.env`，来源为 `https://letsteamup.xyz`。MySQL 容器为 `teamup-db`，库为 `teamup_students`。
-- 1Panel OpenResty 容器为 `1Panel-openresty-X1gY`。正式域名配置为 `/opt/1panel/www/conf.d/letsteamup.conf`，静态根目录为宿主机 `/opt/1panel/www/sites/teamup.jonywang.xyz/index`，旧域名跳转配置为同一配置目录的 `teamup.conf`。
+- **公开资料按查看者裁剪。** 后端在返回名片、搜索结果和证明材料前检查可见范围。改公开开关或筛选条件时，同时验证本人和其他同学的视图，避免搜索结果间接暴露隐藏字段。
+- **交换 QQ 需要双方同意。** 发起和回应时说清接受后的可见范围。只有收件人能回应待处理意向；接受后，仅参与者可在该条详情读取对方可分享的 QQ。公开页面、收发列表、待回应和婉拒详情均不返回对方 QQ。改这个流程时，用发起人、收件人和第三人验证，并覆盖重复操作。
+- **接口从后端生成。** 改请求或响应后，在 `backend` 运行 `uv run python -m app.export_openapi` 更新 `contracts/openapi.json`，再在 `frontend` 运行 `npm run generate:api` 更新 `src/api/schema.ts`。前端业务页面通过 `src/api/client.ts` 接口访问数据；改动同时涉及模拟模式时，同步对应的 mock 行为。
+- **本地资料留在本机。** 仓库文档和示例配置只记录公开开发信息。生产运维手册保存在仓库外。真实配置、用户资料和备份不得进入提交、静态资源或发布包。
 
-### 常规发布顺序
+## 提交前验证
 
-1. 用 `git status --short` 和 `git rev-parse --short HEAD` 记录待发布工作区。在 `frontend` 将 `VITE_TEAMUP_MOCK` 设为 `false`，运行 `npm run build` 和 `npm test`。在 `backend` 运行 `uv run --frozen pytest`。记录失败和跳过项。
-2. 打包 `frontend/dist`、`backend/app`、`backend/migrations`、`backend/alembic.ini`、`backend/pyproject.toml` 和 `backend/uv.lock`。排除本地环境文件、虚拟环境及 Python 缓存。计算 SHA-256，用 `workbench upload <本地包> /tmp/<唯一发布名>.tar.gz --instance-id i-bp1ahntujyfywv89tjxl` 上传，在服务器核对 SHA-256 后解包到 `/opt/teamup/releases/<发布名>`。
-3. 比对线上锁文件和 Alembic 当前版本。依赖变更时另建候选虚拟环境并按锁文件安装，保留原环境供回滚。迁移前在发布目录保存仅管理员可读的 MySQL 备份。使用正式环境变量和候选后端的 Alembic 执行 `upgrade head`，并先检查迁移的回退方式。日常更新复用正式数据库，不执行演示数据初始化。
-4. 暂存前端并保留上一版带哈希的静态资源，避免已打开的页面加载旧资源时报错。保留线上前后端目录后切换新目录，重启 `teamup.service`。只有改动 OpenResty 配置时才需要先执行 `docker exec 1Panel-openresty-X1gY openresty -t`，再执行 `docker exec 1Panel-openresty-X1gY openresty -s reload`。
-5. 从公网通过 HTTPS 验证首页、`/login`、本次修改的页面和 `/api/v1/health/ready`，确认线上返回新构建和预期 API 响应。有路由变更时检查旧域名跳转。失败时恢复上一版文件和运行环境，按本次迁移的回退方案处理数据库，再重启并验收。
+- 前端在 `frontend` 运行 `npm test` 和 `npm run build`。模拟接口适合验证交互；涉及权限、字段可见性或状态变更时，还要验证真实 API。
+- 后端在 `backend` 运行 `uv run --frozen pytest -rs`。MySQL 集成用例需要 `TEAMUP_TEST_DATABASE_URL` 指向专用空库 `teamup_test`，测试会清理表。缺少配置时，在交付说明里列出跳过项。
+
+## 开发与提交规范
+
+- 按业务职责组织模块，复用已有类和函数。工具函数与接口 Schema 在所属目录内分文件维护。单个模块建议控制在 200 行以内。
+- 类和函数应注明用途。函数内部的注释用于解释难以从代码看出的原因。
+- 开工前检查工作区，保留已有改动，同步最新的 main。只修改本次任务涉及的模块，遇到与他人改动冲突时先沟通。
+- 新功能使用 `feat/描述` 分支，修复使用 `fix/描述` 分支。每次提交只处理一个目的；测试通过后发起合并请求，由其他人审阅批准。
+- 临时测试脚本、编辑器配置、日志、本地数据和截图留在本机。反复生成的本地产物用有针对性的 `.gitignore` 规则排除。
+
+## 正式发布
+
+发布前先阅读本机发布手册（Windows 路径为 `%LOCALAPPDATA%\TeamUP\operations\正式站发布.md`），按手册完成构建、备份、迁移、切换和上线验证。手册保存在仓库外，不随代码提交或打包。
