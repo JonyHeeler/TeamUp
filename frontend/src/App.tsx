@@ -23,7 +23,8 @@ import CenterPage from "./pages/CenterPage";
 import EditProfilePage from "./pages/EditProfilePage";
 import ResumePage from "./pages/ResumePage";
 import CompetitionPage from "./pages/CompetitionPage";
-import AuthPages, { hasAdminAccess, type AuthPage } from "./pages/AuthPages";
+import AuthPages, { type AuthPage } from "./pages/AuthPages";
+import { hasAdminAccess } from "./pages/auth/accountAccess";
 import { Heading, describeError, type Navigate } from "./pages/shared";
 import "./style.css";
 import "./ui/motion.css";
@@ -220,6 +221,8 @@ export default function App() {
         >
           {loading ? (
             <LoadingStatus />
+          ) : mode === "off" && (discoveryPage || sessionPage) ? (
+            <Heading title="当前环境未开放组队服务" />
           ) : accountPage && mode !== "student" ? (
             <Heading title="当前环境未开放账号入口" />
           ) : requiresLogin ? (

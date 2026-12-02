@@ -16,6 +16,7 @@ type Operation = {
   run: (reason: string) => Promise<string | null | void>;
 };
 
+/** 根据记录类型和状态生成可执行的管理操作。 */
 function availableActions(row: RecordRow): Operation[] {
   if ("verifiedAt" in row) {
     if (row.isAdmin) return [];
@@ -52,6 +53,7 @@ function availableActions(row: RecordRow): Operation[] {
   ];
 }
 
+/** 展示 API 返回的审核资料。 */
 function RecordPreview({ row }: { row: RecordRow }) {
   if ("verifiedAt" in row) {
     return (
@@ -175,6 +177,7 @@ function RecordPreview({ row }: { row: RecordRow }) {
   );
 }
 
+/** 展示审核详情并提交需要确认的操作。 */
 export function AdminRecordDialog({
   row,
   close,

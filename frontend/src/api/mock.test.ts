@@ -30,6 +30,25 @@ describe("demo profiles", () => {
 });
 
 describe("profile visibility", () => {
+  it("keeps saved evidence unchanged when a retained image is repeated", async () => {
+    await mockApi.session("captain");
+    const original = structuredClone(await mockApi.ownProfile());
+    const { qq, college, major, grade } = original;
+    const [id] = original.evidenceIds;
+    expect(id).toBeDefined();
+    await expect(
+      mockApi.saveProfile({
+        ...original,
+        qq: qq!,
+        college: college!,
+        major: major!,
+        grade: grade!,
+        evidence: [{ id }, { id }],
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    expect(await mockApi.ownProfile()).toEqual(original);
+  });
+
   it("hides optional education fields in the list and detail", async () => {
     const user = await mockApi.session("candidate-a");
     const original = structuredClone(await mockApi.ownProfile());

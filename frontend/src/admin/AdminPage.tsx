@@ -18,6 +18,7 @@ import "./admin.css";
 const pageSize = 20;
 const counts = new Intl.NumberFormat("zh-CN");
 
+/** 读取当前后台视图的数据，忽略过期结果。 */
 function useAdminResource<T>(
   load: () => Promise<T>,
   accessError: (error: unknown) => boolean,
@@ -45,6 +46,7 @@ function useAdminResource<T>(
   return result?.load === load ? result : undefined;
 }
 
+/** 汇总平台数据并提供筛选入口。 */
 function AdminSummary({
   data,
   open,
@@ -97,6 +99,7 @@ function AdminSummary({
   );
 }
 
+/** 管理概览、审核队列和详情入口。 */
 export default function AdminPage({
   navigate,
   onAccessLost,

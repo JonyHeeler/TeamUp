@@ -64,6 +64,7 @@ const clock = new Intl.DateTimeFormat("zh-CN", {
 export const adminTime = (timestamp: string) =>
   clock.format(new Date(timestamp));
 
+/** 根据记录类型生成队列标题和状态。 */
 export function rowDisplay(row: AdminRow) {
   if ("action" in row)
     return {
