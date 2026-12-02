@@ -23,6 +23,24 @@ describe("TeamUP", () => {
   let competitions: typeof fixture.competitions;
   let activePersona: keyof typeof fixture.personas | null;
   let pendingIntents: Promise<void> | undefined;
+
+  it("shows that team discovery is unavailable when the service is off", async () => {
+    window.history.replaceState(null, "", "/teams");
+    const fetch = vi.fn(async (url: string) => {
+      if (url.endsWith("/auth/capabilities"))
+        return Response.json({ mode: "off" });
+      if (url.endsWith("/competitions"))
+        return Response.json(fixture.competitions);
+      return new Response(null, { status: 401 });
+    });
+    vi.stubGlobal("fetch", fetch);
+    render(<App />);
+    await screen.findByRole("heading", { name: "当前环境未开放组队服务" });
+    expect(
+      fetch.mock.calls.some(([url]) => url.endsWith("/recruitments")),
+    ).toBe(false);
+  });
+
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();

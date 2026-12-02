@@ -20,6 +20,7 @@ export const resumeSections = [
 ] as const;
 export type ResumeSection = (typeof resumeSections)[number];
 
+/** 按所选字段拼接预览与导出共用的简历抬头。 */
 export function resumeMetadata(
   profile: OwnProfile,
   visible: Record<ResumeSection, boolean>,

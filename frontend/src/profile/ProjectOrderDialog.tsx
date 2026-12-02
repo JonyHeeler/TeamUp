@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 
+/** 通过键盘或拖动调整项目经历顺序。 */
 export default function ProjectOrderDialog({
   names,
   close,

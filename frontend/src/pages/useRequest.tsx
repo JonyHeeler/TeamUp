@@ -11,7 +11,7 @@ type ActionFeedback<T> = {
 /** 将请求错误转换为界面提示。 */
 export function describeError(error: unknown): string {
   if (!(error instanceof ApiError)) return t.failed;
-  return error.code === "unauthorized" ? t.needPersona : error.message;
+  return error.message;
 }
 
 /** 加载资源并忽略过期请求结果。 */

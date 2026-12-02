@@ -68,6 +68,7 @@ const roles = [
   ],
 ] as const;
 
+/** 展示指南中的比赛和分工对照表。 */
 function GuideTable({
   headings,
   rows,
@@ -100,6 +101,7 @@ function GuideTable({
   );
 }
 
+/** 展示美赛规则、组队分工和准备流程。 */
 export default function ModelingIntro() {
   return (
     <>

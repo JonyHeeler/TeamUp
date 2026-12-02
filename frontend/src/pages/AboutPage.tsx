@@ -27,7 +27,8 @@ export default function AboutPage({ navigate }: { navigate: Navigate }) {
         协会开发的竞赛组队平台，帮助同学发布招募、展示技能和寻找队友。
       </p>
       <p className="about-feedback-intro">
-        欢迎加入反馈群，告诉我们你遇到的 Bug、想要的功能，以及建议我们收录的比赛等，还可以和开发成员“面对面”交流。
+        欢迎加入反馈群，告诉我们你遇到的
+        Bug、想要的功能，以及建议我们收录的比赛等，还可以和开发成员“面对面”交流。
       </p>
       <section
         className="about-association"

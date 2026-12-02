@@ -1,7 +1,7 @@
 from typing import Any
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import null, select
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.config import get_settings
 from app.db.models import Contact, Profile, ProfileEvidence
@@ -49,21 +49,27 @@ def list_profiles(
     db: Session, skill: str | None = None, *, member_view: bool = True
 ) -> list[dict[str, Any]]:
     """List public profiles filtered by skill."""
-    query = select(Profile).where(Profile.listed.is_(True), Profile.moderation_hidden.is_(False))
+    query = (
+        select(Profile)
+        .options(joinedload(Profile.user), selectinload(Profile.skills))
+        .where(Profile.listed.is_(True), Profile.moderation_hidden.is_(False))
+    )
     if get_settings().auth_mode == "student":
         query = query.where(active_account(Profile.user_id))
-    profiles = list(db.scalars(query.order_by(Profile.user_id)))
-    if skill and skill.strip():
-        profiles = [
-            p
-            for p in profiles
-            if matches_skill(
-                skill,
-                (tag.code for tag in p.skills),
-                descriptions=(p.introduction,),
-            )
-        ]
-    return [public_data(db, p, member_view) for p in profiles]
+    if member_view:
+        query = query.outerjoin(Contact, (Contact.user_id == Profile.user_id) & Profile.show_qq)
+        query = query.add_columns(Contact.qq)
+    else:
+        query = query.add_columns(null())
+    return [
+        public_data(profile, qq)
+        for profile, qq in db.execute(query.order_by(Profile.user_id))
+        if not skill
+        or not skill.strip()
+        or matches_skill(
+            skill, (tag.code for tag in profile.skills), descriptions=(profile.introduction,)
+        )
+    ]
 
 
 def evidence_ids(db: Session, user_id: str) -> list[str]:
@@ -108,10 +114,14 @@ def get_profile(
         and (not profile.listed or profile.moderation_hidden or not visible_member(db, user_id))
     ):
         raise missing()
-    result = profile_data(profile, private) if private else public_data(db, profile, member_view)
+    result = profile_data(profile, private)
     if private:
         contact = db.get(Contact, user_id)
         result["qq"] = contact.qq if contact else None
+    elif member_view and profile.show_qq:
+        contact = db.get(Contact, user_id)
+        if contact:
+            result["qq"] = contact.qq
     if private or (member_view and profile.show_experience):
         ids = evidence_ids(db, user_id)
         if private or ids:
@@ -119,11 +129,9 @@ def get_profile(
     return result
 
 
-def public_data(db: Session, profile: Profile, member_view: bool) -> dict[str, Any]:
-    """Include a contact only when its owner chose to publish it."""
+def public_data(profile: Profile, qq: str | None) -> dict[str, Any]:
+    """Attach the contact selected by the public visibility query."""
     result = profile_data(profile)
-    if member_view and profile.show_qq:
-        contact = db.get(Contact, profile.user_id)
-        if contact:
-            result["qq"] = contact.qq
+    if qq is not None:
+        result["qq"] = qq
     return result

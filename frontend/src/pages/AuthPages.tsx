@@ -1,25 +1,16 @@
-import { useState, type FormEvent } from "react";
-import { ApiError, authApi, type Me, type Schemas } from "../api/client";
+import { type FormEvent } from "react";
+import { ApiError, authApi } from "../api/client";
 import { showToast } from "../ui/ActionToast";
 import { Button } from "../ui/Button";
-import { Back, Heading, useAction, type Navigate } from "./shared";
+import { Heading, useAction, type Navigate } from "./shared";
 import "./auth.css";
+import AccountSecurity from "./auth/AccountSecurity";
+import PasswordField from "./auth/PasswordField";
+import type { AuthProps } from "./auth/accountAccess";
 
 export type AuthPage =
   "login" | "admin-login" | "reset" | "security" | "onboarding";
 const adminQq = "2648335990";
-
-type AuthProps = {
-  me: Me | null;
-  setMe: (me: Me | null) => void;
-  navigate: Navigate;
-};
-
-export function hasAdminAccess(
-  me: Me | null,
-): me is Schemas["StudentSessionUser"] & { isAdmin: true; persona?: never } {
-  return Boolean(me && "kind" in me && me.isAdmin);
-}
 
 /** 登录后返回请求的站内页面，默认进入个人中心。 */
 function returnToCenter() {
@@ -29,37 +20,7 @@ function returnToCenter() {
   return target && allowed.test(target) ? target : "/center";
 }
 
-function PasswordField({
-  label,
-  newPassword = false,
-}: {
-  label: string;
-  newPassword?: boolean;
-}) {
-  const [visible, setVisible] = useState(false);
-  return (
-    <div className="auth-field">
-      <label htmlFor="auth-password">{label}</label>
-      <div className="auth-password">
-        <input
-          id="auth-password"
-          name="password"
-          type={visible ? "text" : "password"}
-          autoComplete={newPassword ? "new-password" : "current-password"}
-        />
-        <button
-          type="button"
-          className="auth-reveal"
-          aria-controls="auth-password"
-          onClick={() => setVisible(!visible)}
-        >
-          {visible ? "隐藏密码" : "显示密码"}
-        </button>
-      </div>
-    </div>
-  );
-}
-
+/** 提交学生或管理员的登录凭据。 */
 function CredentialsForm({
   setMe,
   navigate,
@@ -67,6 +28,7 @@ function CredentialsForm({
 }: Pick<AuthProps, "setMe" | "navigate"> & { admin?: boolean }) {
   const { run, busy } = useAction();
 
+  /** 登录现有账号，或按学生入口的规则注册。 */
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -136,122 +98,6 @@ function CredentialsForm({
       >
         忘记密码？
       </button>
-    </div>
-  );
-}
-
-function PasswordChange({
-  onChanged,
-  onCancel,
-}: {
-  onChanged: () => void;
-  onCancel: () => void;
-}) {
-  const { run, busy } = useAction();
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    void run(
-      () =>
-        authApi.change({
-          currentPassword: String(form.get("currentPassword")),
-          password: String(form.get("password")),
-        }),
-      onChanged,
-      { success: "密码已更新，请重新登录。" },
-    );
-  }
-
-  return (
-    <form
-      className="auth-form auth-change"
-      id="account-password-change"
-      onSubmit={submit}
-    >
-      <div className="auth-field">
-        <label htmlFor="auth-current-password">当前密码</label>
-        <input
-          id="auth-current-password"
-          name="currentPassword"
-          type="password"
-          autoComplete="current-password"
-        />
-      </div>
-      <PasswordField label="新密码" newPassword />
-      <div className="auth-actions">
-        <Button type="submit" disabled={busy}>
-          {busy ? "保存中…" : "更新密码"}
-        </Button>
-        <button
-          type="button"
-          className="auth-link"
-          disabled={busy}
-          onClick={onCancel}
-        >
-          取消
-        </button>
-      </div>
-    </form>
-  );
-}
-
-function AccountSecurity({ me, setMe, navigate }: AuthProps & { me: Me }) {
-  const [editing, setEditing] = useState(false);
-  const { run, busy } = useAction();
-
-  function returnToLogin() {
-    setMe(null);
-    navigate("/login", undefined, true);
-  }
-
-  return (
-    <div className="auth-page auth-security">
-      <Back label="返回个人中心" onClick={() => navigate("/center")} />
-      <Heading title="账号安全" />
-      <div className="auth-card auth-settings">
-        <div className="auth-identity">
-          <small>当前账号</small>
-          <strong>{me.nickname}</strong>
-        </div>
-        {hasAdminAccess(me) && (
-          <button
-            type="button"
-            className="auth-setting"
-            onClick={() => navigate("/admin")}
-          >
-            管理后台 <span className="chevron" aria-hidden="true" />
-          </button>
-        )}
-        <button
-          type="button"
-          className="auth-setting"
-          aria-expanded={editing}
-          disabled={busy}
-          onClick={() => setEditing(true)}
-        >
-          修改密码 <span className="chevron" aria-hidden="true" />
-        </button>
-        {editing ? (
-          <PasswordChange
-            onChanged={returnToLogin}
-            onCancel={() => setEditing(false)}
-          />
-        ) : (
-          <button
-            type="button"
-            className="auth-setting auth-signout"
-            disabled={busy}
-            onClick={() =>
-              void run(authApi.logout, () => returnToLogin(), {
-                success: "已退出登录",
-              })
-            }
-          >
-            {busy ? "退出中…" : "退出登录"}
-          </button>
-        )}
-      </div>
     </div>
   );
 }

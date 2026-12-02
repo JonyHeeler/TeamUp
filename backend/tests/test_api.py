@@ -317,10 +317,12 @@ def test_student_account_lifecycle(migrated_database, monkeypatch):
 
 
 def test_admin_access_and_moderation(migrated_database, monkeypatch):
+    """Exercise administrator access, moderation and account actions against MySQL."""
     from app.db.session import SessionLocal
     from app.seed import seed
     from app.services.accounts import set_admin_role, verify_account
     from app.services.common import ServiceError
+    from app.services.recruitments import set_recruitment_visibility
 
     origin = "https://teamup.test"
     monkeypatch.setenv("TEAMUP_AUTH_MODE", "student")
@@ -488,7 +490,12 @@ def test_admin_access_and_moderation(migrated_database, monkeypatch):
         assert account_action("suspend").status_code == 200
         assert student.get(f"{BASE}/me").status_code == 401
         assert student.get(f"{BASE}/recruitments/{team_id}").status_code == 404
+        # A publication request may already have passed authentication before suspension.
+        with SessionLocal() as db, pytest.raises(ServiceError) as blocked:
+            set_recruitment_visibility(db, user_id, team_id, True)
+        assert blocked.value.status == 403
         assert account_action("restore").status_code == 200
+        assert student.get(f"{BASE}/recruitments/{team_id}").status_code == 404
         reset = account_action("reset_password")
         assert reset.status_code == 200
         temporary = reset.json()["temporaryPassword"]

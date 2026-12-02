@@ -2,7 +2,7 @@ from typing import Any
 from uuid import uuid4
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.competitions import OFFICIAL_COMPETITION_NAMES
 from app.config import get_settings
@@ -57,10 +57,14 @@ def list_recruitments(
     db: Session, skill: str | None = None, search: str | None = None
 ) -> list[dict[str, Any]]:
     """List publicly visible recruitments."""
-    query = select(Recruitment).where(
-        Recruitment.is_published.is_(True),
-        Recruitment.moderation_hidden.is_(False),
-        Recruitment.competition.collate("utf8mb4_bin").in_(OFFICIAL_COMPETITION_NAMES),
+    query = (
+        select(Recruitment)
+        .options(joinedload(Recruitment.owner), selectinload(Recruitment.skills))
+        .where(
+            Recruitment.is_published.is_(True),
+            Recruitment.moderation_hidden.is_(False),
+            Recruitment.competition.collate("utf8mb4_bin").in_(OFFICIAL_COMPETITION_NAMES),
+        )
     )
     if get_settings().auth_mode == "student":
         query = query.where(active_account(Recruitment.owner_id))
@@ -126,14 +130,19 @@ def recruitment_fields(db: Session, data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def create_recruitment(db: Session, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
-    """Create a recruitment and assign a team number."""
+def require_active_publisher(db: Session, user_id: str) -> None:
+    """Serialize publication with account suspension and its takedown."""
     if get_settings().auth_mode == "student":
         account = db.get(StudentAccount, user_id, with_for_update=True)
         if not account or account.status != "active":
             raise ServiceError(403, "forbidden", "该账号无法发布招募")
-        if not db.get(Contact, user_id):
-            raise invalid("请先在个人名片中填写 QQ，再发布招募")
+
+
+def create_recruitment(db: Session, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
+    """Create a recruitment and assign a team number."""
+    require_active_publisher(db, user_id)
+    if get_settings().auth_mode == "student" and not db.get(Contact, user_id):
+        raise invalid("请先在个人名片中填写 QQ，再发布招募")
     fields = recruitment_fields(db, data)
     created_at = now()
     try:
@@ -155,7 +164,11 @@ def create_recruitment(db: Session, user_id: str, data: dict[str, Any]) -> dict[
 
 def list_own_recruitments(db: Session, user_id: str) -> list[dict[str, Any]]:
     """List recruitments belonging to a captain."""
-    query = select(Recruitment).where(Recruitment.owner_id == user_id)
+    query = (
+        select(Recruitment)
+        .options(joinedload(Recruitment.owner), selectinload(Recruitment.skills))
+        .where(Recruitment.owner_id == user_id)
+    )
     return [
         recruitment_data(row, owned=True)
         for row in db.scalars(query.order_by(Recruitment.created_at.desc()))
@@ -189,6 +202,8 @@ def set_recruitment_visibility(
     db: Session, user_id: str, recruitment_id: str, is_published: bool
 ) -> dict[str, Any]:
     """Change publication visibility for a recruitment."""
+    if is_published:
+        require_active_publisher(db, user_id)
     recruitment = owned_recruitment(db, user_id, recruitment_id)
     if is_published and recruitment.competition not in OFFICIAL_COMPETITION_NAMES:
         raise ServiceError(409, "conflict", "请先编辑招募，选择当前赛事后再上架")

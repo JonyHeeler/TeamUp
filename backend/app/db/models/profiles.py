@@ -50,6 +50,21 @@ class Profile(Base):
     user: Mapped[User] = relationship()
     skills: Mapped[list[Skill]] = relationship(secondary="profile_skills")
 
+    # Keep historical profile data in the migration metadata without loading it in current views.
+    _availability: Mapped[str | None] = mapped_column("availability", String(80), deferred=True)
+    _preferred_role: Mapped[str | None] = mapped_column("preferred_role", String(80), deferred=True)
+    _interests: Mapped[str | None] = mapped_column("interests", String(80), deferred=True)
+    _custom_fields: Mapped[dict | None] = mapped_column("custom_fields", JSON, deferred=True)
+    _show_availability: Mapped[bool] = mapped_column(
+        "show_availability", Boolean, server_default=false(), deferred=True
+    )
+    _show_preferred_role: Mapped[bool] = mapped_column(
+        "show_preferred_role", Boolean, server_default=false(), deferred=True
+    )
+    _show_interests: Mapped[bool] = mapped_column(
+        "show_interests", Boolean, server_default=false(), deferred=True
+    )
+
 
 class ProfileSkill(Base):
     """Associate one preset skill with a profile."""
