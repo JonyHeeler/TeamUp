@@ -3,12 +3,22 @@ import { publicProfile } from "./mockProfile";
 import { matchesSkill } from "./skillSearch";
 import { recruitmentDraft } from "./mockRecruitment";
 import fixture from "../../../contracts/examples/demo.json";
+import { extraProfiles, extraTeams } from "./mockExtra";
 import type { Api } from "./client";
 import { ApiError } from "./http";
 import { createMockIntents, type MockData } from "./mockIntents";
 import type { Persona, Recruitment } from "./types";
 
 const data = structuredClone(fixture) as MockData;
+const demoNames = ["Sam Altman", "黄仁勋", "雷布斯", "奥特曼"];
+Object.entries(data.personas).forEach(([key, user], index) => {
+  user.nickname = demoNames[index];
+  data.ownProfiles[key as Persona].nickname = user.nickname;
+});
+Object.assign(data.ownProfiles, extraProfiles);
+data.recruitments.items[0].teamName = "建模到天亮队";
+data.recruitments.items[1].teamName = "智能体先别急队";
+data.recruitments.items.push(...extraTeams);
 for (const profile of Object.values(data.ownProfiles)) {
   profile.listed ??= true;
   profile.publicFields.qq ??= true;

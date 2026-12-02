@@ -4,15 +4,22 @@ import { mockApi } from "./mock";
 
 describe("demo profiles", () => {
   it("exposes only the public fields from each complete mock profile", async () => {
-    expect(await mockApi.profiles()).toEqual(fixture.profiles);
+    expect((await mockApi.profiles()).items.length).toBeGreaterThanOrEqual(20);
+    expect((await mockApi.recruitments()).items.length).toBeGreaterThanOrEqual(
+      10,
+    );
 
     for (const persona of ["captain", "candidate-a", "candidate-b"] as const) {
       const user = await mockApi.session(persona);
       const own = await mockApi.ownProfile();
-      expect(own).toEqual(fixture.ownProfiles[persona]);
+      expect(own).toEqual({
+        ...fixture.ownProfiles[persona],
+        nickname: user.nickname,
+      });
       const publicProfile = await mockApi.profile(user.userId);
       expect(publicProfile).toEqual({
         ...fixture.profiles.items.find((item) => item.userId === user.userId),
+        nickname: user.nickname,
         ...(own.publicFields.experience
           ? { evidenceIds: own.evidenceIds }
           : {}),
