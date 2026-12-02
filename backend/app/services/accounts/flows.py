@@ -12,13 +12,14 @@ from app.services.accounts.security import (
     audit,
     hasher,
     limit,
+    operator_audit,
     validate_student_id,
 )
 from app.services.accounts.sessions import create_session, revoke_user_sessions
 from app.services.common import ServiceError, now
 
 
-def lock_account(db: Session, student_id: str) -> StudentAccount:
+def lock_account(db: Session, student_id: str, actor_id: str | None = None) -> StudentAccount:
     """Find and lock an account for an operator action."""
     validate_student_id(student_id)
     account = db.scalar(
@@ -26,14 +27,25 @@ def lock_account(db: Session, student_id: str) -> StudentAccount:
     )
     if account is None:
         raise ServiceError(404, "not_found", "账户不存在")
+    if actor_id is not None and account.is_admin:
+        raise ServiceError(403, "protected_account", "管理员账号请在运营终端处理")
     return account
 
 
-def set_account_status(db: Session, student_id: str, status: str) -> None:
+def set_account_status(
+    db: Session,
+    student_id: str,
+    status: str,
+    *,
+    actor_id: str | None = None,
+    reason: str | None = None,
+) -> None:
     """Change an account status and revoke access when needed."""
     if status not in {"active", "suspended"}:
         raise ServiceError(422, "invalid_status", "账户状态无效")
-    account = lock_account(db, student_id)
+    account = lock_account(db, student_id, actor_id)
+    if account.status == status:
+        return
     account.status = status
     if status == "suspended":
         db.execute(
@@ -42,16 +54,44 @@ def set_account_status(db: Session, student_id: str, status: str) -> None:
             .values(is_published=False)
         )
         revoke_user_sessions(db, account.user_id)
-    audit(db, "status_" + status, account.user_id)
+    event = "status_" + status
+    audit(db, event, account.user_id)
+    operator_audit(db, event, actor_id=actor_id, user_id=account.user_id, reason=reason)
     db.commit()
 
 
-def verify_account(db: Session, student_id: str) -> None:
+def verify_account(
+    db: Session, student_id: str, *, actor_id: str | None = None, reason: str | None = None
+) -> None:
     """Record the operator's identity check without changing account access."""
-    account = lock_account(db, student_id)
+    account = lock_account(db, student_id, actor_id)
+    if account.verified_at is not None:
+        return
+    if account.status != "active":
+        raise ServiceError(409, "inactive_account", "请先恢复该账号")
     account.verified_at = now()
     audit(db, "verified", account.user_id)
+    operator_audit(db, "verified", actor_id=actor_id, user_id=account.user_id, reason=reason)
     db.commit()
+
+
+def set_admin_role(db: Session, student_id: str, is_admin: bool) -> str | None:
+    """Change operator access and rotate credentials when granting the role."""
+    account = lock_account(db, student_id)
+    if account.is_admin == is_admin:
+        return None
+    password = None
+    if is_admin:
+        if account.status != "active" or account.verified_at is None:
+            raise ServiceError(409, "unverified_account", "请先核验并启用该账号")
+        password = token_urlsafe(24)
+        account.password_hash = hasher.hash(password)
+    account.is_admin = is_admin
+    revoke_user_sessions(db, account.user_id)
+    event = "admin_granted" if is_admin else "admin_revoked"
+    operator_audit(db, event, user_id=account.user_id)
+    db.commit()
+    return password
 
 
 def register(db: Session, student_id: str, password: str, source: str):
@@ -106,15 +146,18 @@ def login(db: Session, student_id: str, password: str, source: str):
     return account.user_id, token
 
 
-def reset_password(db: Session, student_id: str) -> str:
+def reset_password(
+    db: Session, student_id: str, *, actor_id: str | None = None, reason: str | None = None
+) -> str:
     """Generate a replacement password for the operator and revoke prior sessions."""
-    account = lock_account(db, student_id)
+    account = lock_account(db, student_id, actor_id)
     if account.status != "active":
         raise ServiceError(409, "inactive_account", "请先恢复该账号")
     password = token_urlsafe(24)
     account.password_hash = hasher.hash(password)
     revoke_user_sessions(db, account.user_id)
     audit(db, "password_reset", account.user_id)
+    operator_audit(db, "password_reset", actor_id=actor_id, user_id=account.user_id, reason=reason)
     db.commit()
     return password
 
@@ -127,8 +170,10 @@ def change_password(db: Session, user_id: str, current: str, password: str, sour
         valid = account and hasher.verify(account.password_hash, current)
     except (VerifyMismatchError, InvalidHashError):
         valid = False
-    if not valid:
+    if not valid or account is None:
         raise ServiceError(401, "invalid_credentials", "当前密码错误")
+    if account.is_admin and len(password) < 12:
+        raise ServiceError(422, "weak_password", "管理员密码至少需要 12 个字符")
     account.password_hash = hasher.hash(password)
     revoke_user_sessions(db, user_id)
     audit(db, "password_changed", user_id)

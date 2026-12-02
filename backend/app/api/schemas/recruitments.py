@@ -62,7 +62,19 @@ class RecruitmentVisibility(DTO):
     isPublished: bool
 
 
+class OwnRecruitment(Recruitment):
+    """Include the moderation state for an owner managing their recruitment."""
+
+    moderationHidden: bool | None = Field(default=None, exclude_if=lambda hidden: not hidden)
+
+
 class RecruitmentList(DTO):
     """Wrap recruitment records in the standard list response."""
 
     items: list[Recruitment]
+
+
+class OwnRecruitmentList(DTO):
+    """Wrap the signed-in user's recruitments."""
+
+    items: list[OwnRecruitment]

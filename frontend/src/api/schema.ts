@@ -432,10 +432,303 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_v1_admin_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accounts */
+        get: operations["accounts_api_v1_admin_accounts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Profiles */
+        get: operations["profiles_api_v1_admin_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/recruitments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recruitments */
+        get: operations["recruitments_api_v1_admin_recruitments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Audit */
+        get: operations["audit_api_v1_admin_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{user_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Account Action */
+        post: operations["account_action_api_v1_admin_accounts__user_id__actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/profiles/{user_id}/moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Profile Moderation */
+        patch: operations["profile_moderation_api_v1_admin_profiles__user_id__moderation_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/recruitments/{recruitment_id}/moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Recruitment Moderation */
+        patch: operations["recruitment_moderation_api_v1_admin_recruitments__recruitment_id__moderation_patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminAccount */
+        AdminAccount: {
+            /** Userid */
+            userId: string;
+            /** Studentid */
+            studentId: string;
+            /** Nickname */
+            nickname: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "suspended";
+            /** Verifiedat */
+            verifiedAt: string | null;
+            /** Isadmin */
+            isAdmin: boolean;
+        };
+        /** AdminAccountAction */
+        AdminAccountAction: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "verify" | "suspend" | "restore" | "reset_password";
+            /** Reason */
+            reason: string;
+        };
+        /** AdminAccountActionResult */
+        AdminAccountActionResult: {
+            /** Temporarypassword */
+            temporaryPassword?: string | null;
+        };
+        /** AdminAccountList */
+        AdminAccountList: {
+            /** Items */
+            items: components["schemas"]["AdminAccount"][];
+            /** Total */
+            total: number;
+        };
+        /** AdminAudit */
+        AdminAudit: {
+            /** Id */
+            id: string;
+            /** Actornickname */
+            actorNickname: string | null;
+            /** Actorstudentid */
+            actorStudentId: string | null;
+            /** Action */
+            action: string;
+            /** Targetlabel */
+            targetLabel: string;
+            /** Targetreference */
+            targetReference: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+        };
+        /** AdminAuditList */
+        AdminAuditList: {
+            /** Items */
+            items: components["schemas"]["AdminAudit"][];
+            /** Total */
+            total: number;
+        };
+        /** AdminModeration */
+        AdminModeration: {
+            /** Hidden */
+            hidden: boolean;
+            /** Reason */
+            reason: string;
+        };
+        /** AdminOverview */
+        AdminOverview: {
+            /** Accounts */
+            accounts: number;
+            /** Unverifiedaccounts */
+            unverifiedAccounts: number;
+            /** Publicprofiles */
+            publicProfiles: number;
+            /** Publicrecruitments */
+            publicRecruitments: number;
+            /** Pendingintents */
+            pendingIntents: number;
+            /** Acceptedintents */
+            acceptedIntents: number;
+            /** Declinedintents */
+            declinedIntents: number;
+        };
+        /** AdminProfile */
+        AdminProfile: {
+            /** Userid */
+            userId: string;
+            /** Studentid */
+            studentId: string;
+            /** Nickname */
+            nickname: string;
+            /** Listed */
+            listed: boolean;
+            /** Moderationhidden */
+            moderationHidden: boolean;
+            /** Accountactive */
+            accountActive: boolean;
+            /** Contribution */
+            contribution: string | null;
+            /** Experience */
+            experience: string | null;
+            /** Customskills */
+            customSkills: string[];
+            /** Skills */
+            skills: ("data-analysis" | "development" | "design" | "presentation" | "mathematical-modeling" | "machine-learning" | "agent-development" | "data-collection" | "frontend" | "backend" | "product-management" | "user-research" | "academic-writing" | "business-analysis" | "finance" | "video-editing" | "project-management" | "mobile-development" | "statistics" | "data-visualization" | "ui-ux" | "graphic-design" | "market-research" | "business-planning" | "slide-design" | "copywriting")[];
+        };
+        /** AdminProfileList */
+        AdminProfileList: {
+            /** Items */
+            items: components["schemas"]["AdminProfile"][];
+            /** Total */
+            total: number;
+        };
+        /** AdminRecruitment */
+        AdminRecruitment: {
+            /** Id */
+            id: string;
+            /** Teamname */
+            teamName: string;
+            /** Teamnumber */
+            teamNumber: string;
+            /** Competition */
+            competition: string;
+            /** Ownernickname */
+            ownerNickname: string;
+            /** Ispublished */
+            isPublished: boolean;
+            /** Publishedcompetition */
+            publishedCompetition: boolean;
+            /** Moderationhidden */
+            moderationHidden: boolean;
+            /** Accountactive */
+            accountActive: boolean;
+            /** Background */
+            background: string | null;
+            /** Openings */
+            openings: string | null;
+            /** Requirements */
+            requirements: components["schemas"]["RecruitmentRequirement"][];
+        };
+        /** AdminRecruitmentList */
+        AdminRecruitmentList: {
+            /** Items */
+            items: components["schemas"]["AdminRecruitment"][];
+            /** Total */
+            total: number;
+        };
         /** AuthCapabilities */
         AuthCapabilities: {
             /**
@@ -620,6 +913,59 @@ export interface components {
             items: components["schemas"]["Intent"][];
         };
         /**
+         * OwnProfileVisibility
+         * @description Return the owner's discovery preference and moderation state.
+         */
+        OwnProfileVisibility: {
+            /** Listed */
+            listed: boolean;
+            /** Moderationhidden */
+            moderationHidden?: boolean | null;
+        };
+        /**
+         * OwnRecruitment
+         * @description Include the moderation state for an owner managing their recruitment.
+         */
+        OwnRecruitment: {
+            /** Id */
+            id: string;
+            /** Ownerid */
+            ownerId: string;
+            /** Ownernickname */
+            ownerNickname: string;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Ispublished */
+            isPublished: boolean;
+            /** Competition */
+            competition: string;
+            /** Teamname */
+            teamName: string;
+            /** Teamnumber */
+            teamNumber: string;
+            /** Openings */
+            openings: string | null;
+            /** Skills */
+            skills: ("data-analysis" | "development" | "design" | "presentation" | "mathematical-modeling" | "machine-learning" | "agent-development" | "data-collection" | "frontend" | "backend" | "product-management" | "user-research" | "academic-writing" | "business-analysis" | "finance" | "video-editing" | "project-management" | "mobile-development" | "statistics" | "data-visualization" | "ui-ux" | "graphic-design" | "market-research" | "business-planning" | "slide-design" | "copywriting")[];
+            /** Requirements */
+            requirements: components["schemas"]["RecruitmentRequirement"][];
+            /** Background */
+            background: string;
+            /** Moderationhidden */
+            moderationHidden?: boolean | null;
+        };
+        /**
+         * OwnRecruitmentList
+         * @description Wrap the signed-in user's recruitments.
+         */
+        OwnRecruitmentList: {
+            /** Items */
+            items: components["schemas"]["OwnRecruitment"][];
+        };
+        /**
          * Profile
          * @description Return the owner's full editable profile and saved image IDs.
          */
@@ -647,6 +993,8 @@ export interface components {
             publicFields?: components["schemas"]["PublicFields"];
             /** Listed */
             listed: boolean;
+            /** Moderationhidden */
+            moderationHidden?: boolean | null;
             /** Userid */
             userId: string;
             /** Qq */
@@ -918,6 +1266,11 @@ export interface components {
              * @constant
              */
             kind: "student";
+            /**
+             * Isadmin
+             * @default false
+             */
+            isAdmin: boolean;
         };
         /**
          * UploadEvidence
@@ -1674,7 +2027,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProfileVisibility"];
+                    "application/json": components["schemas"]["OwnProfileVisibility"];
                 };
             };
             /** @description Unauthorized */
@@ -1804,7 +2157,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Recruitment"];
+                    "application/json": components["schemas"]["OwnRecruitment"];
                 };
             };
             /** @description Unauthorized */
@@ -1924,7 +2277,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Recruitment"];
+                    "application/json": components["schemas"]["OwnRecruitment"];
                 };
             };
             /** @description Unauthorized */
@@ -1989,7 +2342,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RecruitmentList"];
+                    "application/json": components["schemas"]["OwnRecruitmentList"];
                 };
             };
             /** @description Unauthorized */
@@ -2033,7 +2386,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Recruitment"];
+                    "application/json": components["schemas"]["OwnRecruitment"];
                 };
             };
             /** @description Unauthorized */
@@ -2328,6 +2681,567 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    overview_api_v1_admin_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    accounts_api_v1_admin_accounts_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: "all" | "active" | "suspended" | "unverified";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccountList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    profiles_api_v1_admin_profiles_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: "all" | "public" | "private" | "hidden";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProfileList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    recruitments_api_v1_admin_recruitments_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: "all" | "public" | "unpublished" | "hidden";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRecruitmentList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    audit_api_v1_admin_audit_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAuditList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    account_action_api_v1_admin_accounts__user_id__actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminAccountAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccountActionResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    profile_moderation_api_v1_admin_profiles__user_id__moderation_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminModeration"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    recruitment_moderation_api_v1_admin_recruitments__recruitment_id__moderation_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recruitment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminModeration"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

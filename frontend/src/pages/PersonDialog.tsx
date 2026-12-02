@@ -31,7 +31,10 @@ export default function PersonDialog({
   const { busy, run } = useAction();
   const [team, setTeam] = useState("");
   const [message, setMessage] = useState("");
-  const published = teams?.items.filter((entry) => entry.isPublished) ?? [];
+  const published =
+    teams?.items.filter(
+      (entry) => entry.isPublished && !entry.moderationHidden,
+    ) ?? [];
 
   return (
     <Dialog

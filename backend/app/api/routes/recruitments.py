@@ -40,7 +40,7 @@ def recruitment(recruitment_id: UUID, db: Session = DB_DEP):
 @router.post(
     "/recruitments",
     status_code=201,
-    response_model=s.Recruitment,
+    response_model=s.OwnRecruitment,
     responses=errors(401, 403, 409, 422, 503),
 )
 def create_recruitment(
@@ -50,7 +50,7 @@ def create_recruitment(
     return service.create_recruitment(db, user, data.model_dump())
 
 
-@router.get("/me/recruitments", response_model=s.RecruitmentList, responses=errors(401, 503))
+@router.get("/me/recruitments", response_model=s.OwnRecruitmentList, responses=errors(401, 503))
 def own_recruitments(user: str = Depends(current_user), db: Session = DB_DEP):
     """List recruitments owned by the signed-in user."""
     return {"items": service.list_own_recruitments(db, user)}
@@ -58,7 +58,7 @@ def own_recruitments(user: str = Depends(current_user), db: Session = DB_DEP):
 
 @router.put(
     "/recruitments/{recruitment_id}",
-    response_model=s.Recruitment,
+    response_model=s.OwnRecruitment,
     responses=errors(401, 403, 404, 422, 503),
 )
 def update_recruitment(
@@ -73,7 +73,7 @@ def update_recruitment(
 
 @router.patch(
     "/recruitments/{recruitment_id}/visibility",
-    response_model=s.Recruitment,
+    response_model=s.OwnRecruitment,
     responses=errors(401, 403, 404, 409, 422, 503),
 )
 def set_recruitment_visibility(

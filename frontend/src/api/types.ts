@@ -10,6 +10,7 @@ export type OwnProfile = Schemas["Profile"] & {
   publicFields: Schemas["PublicFields"];
 };
 export type Recruitment = Schemas["Recruitment"];
+export type OwnRecruitment = Schemas["OwnRecruitment"];
 export type RecruitmentRequirement = Schemas["RecruitmentRequirement"];
 export type Competition = Schemas["Competition"];
 export type Intent = Schemas["Intent"];

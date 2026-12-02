@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, type Recruitment, type RecruitmentInput } from "../api/client";
+import { api, type OwnRecruitment, type RecruitmentInput } from "../api/client";
 import { copy as t } from "../copy";
 import RecruitmentEditor from "../recruitment/RecruitmentEditor";
 import { Button } from "../ui/Button";
@@ -14,12 +14,12 @@ export default function CenterTeams({
   onSaved,
 }: {
   userId: string;
-  teams: Recruitment[];
+  teams: OwnRecruitment[];
   loadError?: string;
-  onSaved: (team: Recruitment) => void;
+  onSaved: (team: OwnRecruitment) => void;
 }) {
-  const [editor, setEditor] = useState<Recruitment | "create" | null>(null);
-  const [visibility, setVisibility] = useState<Recruitment | null>(null);
+  const [editor, setEditor] = useState<OwnRecruitment | "create" | null>(null);
+  const [visibility, setVisibility] = useState<OwnRecruitment | null>(null);
   const catalog = useResource(api.competitions, editor !== null);
   const { busy, clear, run } = useAction();
 
@@ -31,7 +31,7 @@ export default function CenterTeams({
   }
 
   /** 将 API 确认的队伍写入列表并通知用户。 */
-  function saveTeam(team: Recruitment, dismiss: () => void) {
+  function saveTeam(team: OwnRecruitment, dismiss: () => void) {
     if (editor) {
       try {
         localStorage.removeItem(
@@ -83,10 +83,20 @@ export default function CenterTeams({
                   {team.teamNumber}
                 </p>
                 <span
-                  className={`status${team.isPublished ? " accepted" : ""}`}
+                  className={`status${team.isPublished && !team.moderationHidden ? " accepted" : ""}`}
                 >
-                  {team.isPublished ? "招募中" : "已下架"}
+                  {team.moderationHidden
+                    ? "管理员已隐藏"
+                    : team.isPublished
+                      ? "招募中"
+                      : "已下架"}
                 </span>
+                {team.moderationHidden && (
+                  <p>
+                    解除隐藏后将按你的设置
+                    {team.isPublished ? "上架" : "保持下架"}。
+                  </p>
+                )}
               </div>
               <div className="managed-team-actions">
                 <Button
@@ -103,7 +113,13 @@ export default function CenterTeams({
                     setVisibility(team);
                   }}
                 >
-                  {team.isPublished ? "下架" : "重新上架"}
+                  {team.moderationHidden
+                    ? team.isPublished
+                      ? "设为下架"
+                      : "设为上架"
+                    : team.isPublished
+                      ? "下架"
+                      : "重新上架"}
                 </Button>
               </div>
             </li>
@@ -124,6 +140,11 @@ export default function CenterTeams({
           {(dismiss) => (
             <>
               <Feedback error={catalog.error} />
+              {editor !== "create" && editor.moderationHidden && (
+                <p className="consent">
+                  招募已被管理员隐藏。你仍可编辑并保存。
+                </p>
+              )}
               {catalog.data ? (
                 <RecruitmentEditor
                   draftKey={`teamup:recruitment-draft:${userId}:${editor === "create" ? "new" : editor.id}`}
@@ -141,7 +162,13 @@ export default function CenterTeams({
       )}
       {visibility && (
         <Dialog
-          title={visibility.isPublished ? "下架招募" : "重新上架招募"}
+          title={
+            visibility.moderationHidden
+              ? "修改招募公开设置"
+              : visibility.isPublished
+                ? "下架招募"
+                : "重新上架招募"
+          }
           close={close}
           closeLabel={t.close}
           busy={busy}
@@ -149,9 +176,11 @@ export default function CenterTeams({
           {(dismiss) => (
             <>
               <p>
-                {visibility.isPublished
-                  ? "下架后，其他同学无法在找队伍中看到这条招募或发起新申请。已有击掌记录仍可查看和处理。"
-                  : "重新上架后，这条招募会再次出现在找队伍。"}{" "}
+                {visibility.moderationHidden
+                  ? `招募当前已被管理员隐藏。解除隐藏后将${visibility.isPublished ? "保持下架" : "重新上架"}。`
+                  : visibility.isPublished
+                    ? "下架后，其他同学无法在找队伍中看到这条招募或发起新申请。已有击掌记录仍可查看和处理。"
+                    : "重新上架后，这条招募会再次出现在找队伍。"}
               </p>
               <div className="dialog-actions">
                 <Button type="button" disabled={busy} onClick={dismiss}>
@@ -170,7 +199,11 @@ export default function CenterTeams({
                       (team) => saveTeam(team, dismiss),
                       {
                         success: (team) =>
-                          team.isPublished ? "招募已上架" : "招募已下架",
+                          team.moderationHidden
+                            ? "已保存招募公开设置"
+                            : team.isPublished
+                              ? "招募已上架"
+                              : "招募已下架",
                       },
                     )
                   }

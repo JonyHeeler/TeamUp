@@ -5,6 +5,7 @@ from app.db.models.accounts import (
     AccountChallenge,
     AccountRateLimit,
     AccountSession,
+    AdminAuditEvent,
     StudentAccount,
 )
 from app.db.models.base import Base
@@ -18,6 +19,7 @@ __all__ = [
     "AccountChallenge",
     "AccountRateLimit",
     "AccountSession",
+    "AdminAuditEvent",
     "Base",
     "Contact",
     "Intent",

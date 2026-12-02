@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { ApiError, authApi, type Me } from "../api/client";
+import { ApiError, authApi, type Me, type Schemas } from "../api/client";
 import { showToast } from "../ui/ActionToast";
 import { Button } from "../ui/Button";
 import { Back, Heading, useAction, type Navigate } from "./shared";
 import "./auth.css";
 
-export type AuthPage = "login" | "reset" | "security" | "onboarding";
+export type AuthPage =
+  "login" | "admin-login" | "reset" | "security" | "onboarding";
 const adminQq = "2648335990";
 
 type AuthProps = {
@@ -13,6 +14,12 @@ type AuthProps = {
   setMe: (me: Me | null) => void;
   navigate: Navigate;
 };
+
+export function hasAdminAccess(
+  me: Me | null,
+): me is Schemas["StudentSessionUser"] & { isAdmin: true; persona?: never } {
+  return Boolean(me && "kind" in me && me.isAdmin);
+}
 
 /** 登录后返回请求的站内页面，默认进入个人中心。 */
 function returnToCenter() {
@@ -56,7 +63,8 @@ function PasswordField({
 function CredentialsForm({
   setMe,
   navigate,
-}: Pick<AuthProps, "setMe" | "navigate">) {
+  admin = false,
+}: Pick<AuthProps, "setMe" | "navigate"> & { admin?: boolean }) {
   const { run, busy } = useAction();
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -72,6 +80,7 @@ function CredentialsForm({
           return { user: await authApi.login(credentials), created: false };
         } catch (error) {
           if (
+            admin ||
             !(error instanceof ApiError) ||
             error.code !== "student_not_registered"
           )
@@ -81,7 +90,11 @@ function CredentialsForm({
       },
       ({ user, created }) => {
         setMe(user);
-        navigate(created ? "/onboarding" : returnToCenter(), undefined, true);
+        navigate(
+          admin ? "/admin" : created ? "/onboarding" : returnToCenter(),
+          undefined,
+          true,
+        );
       },
       {
         success: ({ created }) =>
@@ -92,7 +105,11 @@ function CredentialsForm({
 
   return (
     <div className="auth-card">
-      <form onSubmit={submit} className="auth-form" aria-label="账号入口">
+      <form
+        onSubmit={submit}
+        className="auth-form"
+        aria-label={admin ? "管理员登录" : "账号入口"}
+      >
         <div className="auth-field">
           <label htmlFor="auth-student">学号</label>
           <input
@@ -108,7 +125,7 @@ function CredentialsForm({
         </div>
         <PasswordField label="TeamUP 密码" />
         <Button type="submit" disabled={busy}>
-          {busy ? "提交中…" : "继续"}
+          {busy ? "提交中…" : admin ? "登录" : "继续"}
         </Button>
       </form>
       <button
@@ -197,6 +214,15 @@ function AccountSecurity({ me, setMe, navigate }: AuthProps & { me: Me }) {
           <small>当前账号</small>
           <strong>{me.nickname}</strong>
         </div>
+        {hasAdminAccess(me) && (
+          <button
+            type="button"
+            className="auth-setting"
+            onClick={() => navigate("/admin")}
+          >
+            管理后台 <span className="chevron" aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
           className="auth-setting"
@@ -283,12 +309,17 @@ export default function AuthPages({
   setMe,
   navigate,
 }: AuthProps & { page: AuthPage }) {
-  if (page === "login") {
+  if (page === "login" || page === "admin-login") {
+    const admin = page === "admin-login";
     return (
       <div className="auth-page auth-entry">
         <div className="auth-intro">
-          <Heading title="登录或注册" />
-          <p>学号首次使用时会创建账号。</p>
+          <Heading title={admin ? "管理员登录" : "登录或注册"} />
+          <p>
+            {admin
+              ? "请使用已获授权的 TeamUP 学号账号登录。"
+              : "学号首次使用时会创建账号。"}
+          </p>
           <img
             src={import.meta.env.BASE_URL + "brand/high-five.svg"}
             width={220}
@@ -296,7 +327,7 @@ export default function AuthPages({
             alt=""
           />
         </div>
-        <CredentialsForm setMe={setMe} navigate={navigate} />
+        <CredentialsForm setMe={setMe} navigate={navigate} admin={admin} />
       </div>
     );
   }

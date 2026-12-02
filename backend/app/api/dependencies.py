@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.api.schemas.system import Error
 from app.config import get_settings
+from app.db.models import StudentAccount
 from app.db.session import get_db
 from app.demo import PERSONAS
 from app.services import accounts
@@ -46,3 +47,19 @@ def current_user(request: Request, db: Session = DB_DEP) -> str:
     if user is not None:
         return user
     raise ServiceError(401, "unauthorized", "请先选择演示身份")
+
+
+def require_admin(request: Request, db: Session = DB_DEP) -> str:
+    """Check live permissions and serialize writes with operator role changes."""
+    if get_settings().auth_mode != "student":
+        raise ServiceError(404, "not_found", "此环境未开放管理后台")
+    user_id = current_user(request, db)
+    account = db.get(StudentAccount, user_id, with_for_update=request.method != "GET")
+    if (
+        account is None
+        or account.status != "active"
+        or account.verified_at is None
+        or not account.is_admin
+    ):
+        raise ServiceError(403, "admin_required", "该账号没有管理后台权限")
+    return user_id

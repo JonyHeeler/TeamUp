@@ -1,6 +1,6 @@
 # TeamUP 学号账号
 
-学生填写学号和独立的 TeamUP 密码后即可注册并登录。负责人事后核验学号。忘记密码的学生私聊 TeamUP 管理员 QQ 2648335990，由管理员在运营终端直接重置。
+学生填写学号和独立的 TeamUP 密码后即可注册并登录。负责人事后核验学号。忘记密码的学生私聊 TeamUP 管理员 QQ 2648335990，由管理员核对身份并重置。
 
 ## 本机试用
 
@@ -22,25 +22,39 @@ $env:TEAMUP_API_TARGET = 'http://127.0.0.1:8087'
 npm exec vite -- --host localhost --port 5181 --strictPort
 ```
 
-| 页面 | 路径 |
-| --- | --- |
-| 登录或注册 | `/login` |
-| 找回密码 | `/reset-password` |
-| 账号安全 | `/center/security` |
+| 页面       | 路径               |
+| ---------- | ------------------ |
+| 登录或注册 | `/login`           |
+| 找回密码   | `/reset-password`  |
+| 账号安全   | `/center/security` |
+| 管理后台   | `/admin`           |
 
-Demo 环境在导航中提供四种演示身份。学生环境在同一位置提供登录入口，登录后点击昵称进入账号安全页。
+Demo 环境在导航中提供四种演示身份。学生环境在同一位置提供登录入口，登录后点击账号图标进入账号安全页。
+
+## 管理员入口和授权
+
+1. 管理员先创建自己的 TeamUP 学号账号。运营人员核对身份后，在对应学生环境的 `backend` 目录运行 `uv run python -m app.account_admin verify`，输入目标学号。
+2. 在同一环境运行 `uv run python -m app.account_admin grant-admin`，输入已核验且启用的学号。授予权限时会生成一次性显示的临时密码，并撤销该账号的旧会话。运营人员私下将密码交给本人。
+3. 管理员访问 `/admin`，用获授权的学号登录。已登录的管理员也可从「账号安全 → 管理后台」进入。登录后可在账号安全页换为自己的密码，管理员新密码至少 12 个字符。
+4. 交接或撤销权限时，在运营终端运行 `uv run python -m app.account_admin revoke-admin`。旧会话会失效，账号可重新登录使用普通学生功能。
+
+管理后台只在学生账号环境启用。首次启用需先执行 `alembic upgrade head`，迁移会给既有账号保留普通学生权限。正式环境的命令使用 `/opt/teamup/runtime/bin/python -m app.account_admin`，从 `/opt/teamup/backend` 运行，并加载与 `teamup.service` 相同的正式配置。
+
+后台概览展示待核验账号、公开内容和击掌意向统计。账号列表可核验、停用、恢复和重置普通学生密码。密码重置会立即撤销该学生的会话，临时密码只在本次操作结果中显示。管理员账号的授权、撤权及账号处置走运营终端。
+
+名片和招募可按状态筛选，审核操作可隐藏或恢复。隐藏会阻止公开访问和新的相关意向，已有意向仍由双方处理。恢复审核只解除管理员的隐藏状态，作者仍决定是否公开。操作记录保存操作者、目标、时间和原因。后台的意向数据采用汇总计数，审核只展示用于处理的公开文字，不显示 QQ、私密经历或意向附言。
 
 ## 核验学号和重置密码
 
 在有权限的账号环境终端执行以下命令。除 `review` 外，命令都会提示输入目标学号。
 
-| 命令 | 操作 |
-| --- | --- |
-| `uv run python -m app.account_admin review` | 列出仍待核验的在用学号 |
-| `uv run python -m app.account_admin verify` | 核对后记录核验时间 |
-| `uv run python -m app.account_admin reset` | 核对本人身份后生成新密码并撤销该账号的全部会话 |
-| `uv run python -m app.account_admin suspend` | 停用账号、撤销会话并下架队伍 |
-| `uv run python -m app.account_admin restore` | 恢复账号，队长可自行重新上架队伍 |
+| 命令                                         | 操作                                           |
+| -------------------------------------------- | ---------------------------------------------- |
+| `uv run python -m app.account_admin review`  | 列出仍待核验的在用学号                         |
+| `uv run python -m app.account_admin verify`  | 核对后记录核验时间                             |
+| `uv run python -m app.account_admin reset`   | 核对本人身份后生成新密码并撤销该账号的全部会话 |
+| `uv run python -m app.account_admin suspend` | 停用账号、撤销会话并下架队伍                   |
+| `uv run python -m app.account_admin restore` | 恢复账号，队长可自行重新上架队伍               |
 
 重置命令会在终端显示新密码。请通过私聊交给本人。学生使用新密码重新登录后，可在账号安全页设置自己的密码。
 
@@ -68,4 +82,5 @@ uv run python -m app.account_admin reset
 - `GET /api/v1/auth/capabilities` 返回环境模式。
 - `POST /api/v1/auth/login` 和 `POST /api/v1/auth/register` 均接收 `studentId` 与 `password`。登录遇到未注册学号返回 `401 student_not_registered`，注册遇到重复学号返回 `409 account_exists`。
 - `POST /api/v1/auth/logout` 退出，`POST /api/v1/auth/password/change` 验证当前密码并更新密码。
-- `GET /api/v1/me` 恢复当前会话，并在响应头提供会话绑定的 CSRF 令牌。管理员重置仅通过运营命令执行。
+- `GET /api/v1/me` 恢复当前会话，返回有效管理员标记，并在响应头提供会话绑定的 CSRF 令牌。
+- `/api/v1/admin/` 下的管理接口逐次检查管理员权限。写操作沿用请求来源和 CSRF 校验。

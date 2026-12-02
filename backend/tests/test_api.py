@@ -69,6 +69,7 @@ def test_hidden_account_endpoints_are_disabled_in_demo(monkeypatch):
     try:
         with TestClient(app) as client:
             assert client.get(f"{BASE}/auth/capabilities").json() == {"mode": "demo"}
+            assert client.get(f"{BASE}/admin/overview").status_code == 404
             assert (
                 post(client, "/auth/login", studentId="0012345678", password="test").status_code
                 == 404
@@ -115,6 +116,8 @@ def migrated_database(monkeypatch):
         # This fixture started with an empty schema and only owns its migration tables.
         with engine.begin() as connection:
             tables = inspect(connection).get_table_names()
+            if "admin_audit_events" in tables:
+                connection.execute(text("DELETE FROM admin_audit_events"))
             if "intents" in tables:
                 connection.execute(text("DELETE FROM intents"))
             if "recruitment_skills" in tables:
@@ -311,6 +314,218 @@ def test_student_account_lifecycle(migrated_database, monkeypatch):
             assert response.status_code == 204, response.text
             assert login(student, replacement).status_code == 200
             changed_password = replacement
+
+
+def test_admin_access_and_moderation(migrated_database, monkeypatch):
+    from app.db.session import SessionLocal
+    from app.seed import seed
+    from app.services.accounts import set_admin_role, verify_account
+    from app.services.common import ServiceError
+
+    origin = "https://teamup.test"
+    monkeypatch.setenv("TEAMUP_AUTH_MODE", "student")
+    monkeypatch.setenv("TEAMUP_DEMO_MODE", "false")
+    monkeypatch.setenv("TEAMUP_ALLOWED_ORIGIN", origin)
+    get_settings.cache_clear()
+    seed(foundation_only=True)
+
+    def send(client, method, path, *, csrf=None, **payload):
+        headers = {"Origin": origin}
+        if csrf:
+            headers["X-CSRF-Token"] = csrf
+        return client.request(method, f"{BASE}{path}", headers=headers, json=payload)
+
+    with TestClient(app, base_url=origin) as admin, TestClient(app, base_url=origin) as student:
+        overview = f"{BASE}/admin/overview"
+        assert admin.get(overview).status_code == 401
+        operator_id, student_id = "00012345", "00012346"
+        credentials = {"studentId": operator_id, "password": "originalPassword"}
+        registered = send(admin, "POST", "/auth/register", **credentials)
+        assert registered.status_code == 201
+        admin_id = registered.json()["userId"]
+        assert registered.json()["isAdmin"] is False
+        assert admin.get(overview).status_code == 403
+
+        with SessionLocal() as db:
+            with pytest.raises(ServiceError, match="请先核验"):
+                set_admin_role(db, operator_id, True)
+            verify_account(db, operator_id)
+            password = set_admin_role(db, operator_id, True)
+        assert admin.get(f"{BASE}/me").status_code == 401
+        assert send(admin, "POST", "/auth/login", **credentials).status_code == 401
+        signed_in = send(admin, "POST", "/auth/login", studentId=operator_id, password=password)
+        assert signed_in.status_code == 200 and signed_in.json()["isAdmin"] is True
+        admin_csrf = signed_in.headers["X-CSRF-Token"]
+        assert admin.get(f"{BASE}/me").json()["isAdmin"] is True
+        assert (
+            send(
+                admin,
+                "POST",
+                "/auth/password/change",
+                csrf=admin_csrf,
+                currentPassword=password,
+                password="short",
+            ).status_code
+            == 422
+        )
+
+        member = send(
+            student, "POST", "/auth/register", studentId=student_id, password="studentPassword"
+        )
+        assert member.status_code == 201
+        user_id = member.json()["userId"]
+        student_csrf = member.headers["X-CSRF-Token"]
+        account_path = f"/admin/accounts/{user_id}/actions"
+        assert student.get(f"{BASE}/admin/accounts").status_code == 403
+        assert (
+            send(
+                student, "POST", account_path, csrf=student_csrf, action="verify", reason="测试"
+            ).status_code
+            == 403
+        )
+        assert send(admin, "POST", account_path, action="verify", reason="测试").status_code == 403
+        assert (
+            send(
+                admin, "POST", account_path, csrf=admin_csrf, action="verify", reason="  "
+            ).status_code
+            == 422
+        )
+
+        def account_action(action):
+            return send(admin, "POST", account_path, csrf=admin_csrf, action=action, reason="测试")
+
+        pending = admin.get(
+            f"{BASE}/admin/accounts", params={"q": "0001234", "status": "unverified"}
+        )
+        assert pending.status_code == 200
+        assert [row["studentId"] for row in pending.json()["items"]] == [student_id]
+        assert account_action("verify").status_code == 200
+        assert account_action("verify").status_code == 200
+        assert (
+            send(
+                admin,
+                "POST",
+                f"/admin/accounts/{admin_id}/actions",
+                csrf=admin_csrf,
+                action="reset_password",
+                reason="确认权限隔离",
+            ).status_code
+            == 403
+        )
+
+        profile = send(
+            student,
+            "PUT",
+            "/me/profile",
+            csrf=student_csrf,
+            nickname="测试名片",
+            college="统计学院",
+            major="统计学",
+            grade="大二",
+            qq="123456789",
+            contribution="负责数据分析",
+            experience="仅本人可见经历",
+            skills=["data-analysis"],
+            publicFields={"experience": False},
+        )
+        assert profile.status_code == 200, profile.text
+        team = send(
+            student,
+            "POST",
+            "/recruitments",
+            csrf=student_csrf,
+            competition="“美赛” MCM/ICM",
+            teamName="测试队伍",
+            background="清洗问卷数据",
+            requirements=[{"skills": ["data-analysis"]}],
+        )
+        assert team.status_code == 201, team.text
+        team_id = team.json()["id"]
+        content = admin.get(f"{BASE}/admin/profiles", params={"q": student_id})
+        assert content.status_code == 200, content.text
+        assert "123456789" not in content.text and "仅本人可见经历" not in content.text
+        assert admin.get(overview).json()["publicProfiles"] == 1
+        assert admin.get(overview).json()["publicRecruitments"] == 1
+
+        def moderate(section, target, hidden):
+            result = send(
+                admin,
+                "PATCH",
+                f"/admin/{section}/{target}/moderation",
+                csrf=admin_csrf,
+                hidden=hidden,
+                reason="核对公开内容",
+            )
+            assert result.status_code == 204, result.text
+
+        moderate("profiles", user_id, True)
+        moderate("recruitments", team_id, True)
+        assert student.get(f"{BASE}/profiles/{user_id}").status_code == 404
+        assert student.get(f"{BASE}/recruitments/{team_id}").status_code == 404
+        assert student.get(f"{BASE}/profiles").json() == {"items": []}
+        assert student.get(f"{BASE}/recruitments").json() == {"items": []}
+        personal = send(
+            admin, "POST", "/intents", csrf=admin_csrf, kind="personal", candidateId=user_id
+        )
+        assert personal.status_code == 422
+        application = send(
+            admin, "POST", "/intents", csrf=admin_csrf, kind="apply", recruitmentId=team_id
+        )
+        assert application.status_code == 404
+        assert student.get(f"{BASE}/me/profile").json()["moderationHidden"] is True
+        assert student.get(f"{BASE}/me/recruitments").json()["items"][0]["moderationHidden"] is True
+        assert (
+            send(
+                student, "PATCH", "/me/profile/visibility", csrf=student_csrf, listed=False
+            ).status_code
+            == 200
+        )
+        moderate("profiles", user_id, False)
+        moderate("recruitments", team_id, False)
+        assert student.get(f"{BASE}/profiles/{user_id}").status_code == 404
+        assert student.get(f"{BASE}/recruitments/{team_id}").status_code == 200
+
+        assert account_action("suspend").status_code == 200
+        assert student.get(f"{BASE}/me").status_code == 401
+        assert student.get(f"{BASE}/recruitments/{team_id}").status_code == 404
+        assert account_action("restore").status_code == 200
+        reset = account_action("reset_password")
+        assert reset.status_code == 200
+        temporary = reset.json()["temporaryPassword"]
+        assert temporary and reset.headers["cache-control"] == "no-store"
+        assert (
+            send(
+                student, "POST", "/auth/login", studentId=student_id, password="studentPassword"
+            ).status_code
+            == 401
+        )
+        assert (
+            send(
+                student, "POST", "/auth/login", studentId=student_id, password=temporary
+            ).status_code
+            == 200
+        )
+        audit = admin.get(f"{BASE}/admin/audit")
+        assert audit.status_code == 200 and temporary not in audit.text
+        records = audit.json()["items"]
+        reset_event = next(row for row in records if row["action"] == "password_reset")
+        assert reset_event["actorStudentId"] == operator_id
+        assert reset_event["targetReference"] == student_id
+        assert "admin_granted" in {row["action"] for row in records}
+        assert (
+            sum(
+                row["action"] == "verified" and row["reason"] == "测试"
+                for row in audit.json()["items"]
+            )
+            == 1
+        )
+
+        with SessionLocal() as db:
+            set_admin_role(db, operator_id, False)
+        assert admin.get(overview).status_code == 401
+        revoked = send(admin, "POST", "/auth/login", studentId=operator_id, password=password)
+        assert revoked.status_code == 200 and revoked.json()["isAdmin"] is False
+        assert admin.get(overview).status_code == 403
 
 
 def publish(client, team_name):

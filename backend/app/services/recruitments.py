@@ -24,9 +24,9 @@ from app.services.skill_search import matches_skill
 from app.services.team_numbers import TeamNumberExhausted, next_team_number
 
 
-def recruitment_data(recruitment: Recruitment) -> dict[str, Any]:
+def recruitment_data(recruitment: Recruitment, *, owned: bool = False) -> dict[str, Any]:
     """Project a recruitment for API responses."""
-    return {
+    result = {
         "id": recruitment.id,
         "ownerId": recruitment.owner_id,
         "ownerNickname": recruitment.owner.nickname,
@@ -48,6 +48,9 @@ def recruitment_data(recruitment: Recruitment) -> dict[str, Any]:
         "background": recruitment.background,
         "createdAt": timestamp(recruitment.created_at),
     }
+    if owned:
+        result["moderationHidden"] = recruitment.moderation_hidden
+    return result
 
 
 def list_recruitments(
@@ -56,6 +59,7 @@ def list_recruitments(
     """List publicly visible recruitments."""
     query = select(Recruitment).where(
         Recruitment.is_published.is_(True),
+        Recruitment.moderation_hidden.is_(False),
         Recruitment.competition.collate("utf8mb4_bin").in_(OFFICIAL_COMPETITION_NAMES),
     )
     if get_settings().auth_mode == "student":
@@ -87,6 +91,7 @@ def get_recruitment(db: Session, recruitment_id: str) -> dict[str, Any]:
     if (
         not recruitment
         or not recruitment.is_published
+        or recruitment.moderation_hidden
         or recruitment.competition not in OFFICIAL_COMPETITION_NAMES
         or not visible_member(db, recruitment.owner_id)
     ):
@@ -145,14 +150,15 @@ def create_recruitment(db: Session, user_id: str, data: dict[str, Any]) -> dict[
     )
     db.add(recruitment)
     db.commit()
-    return recruitment_data(recruitment)
+    return recruitment_data(recruitment, owned=True)
 
 
 def list_own_recruitments(db: Session, user_id: str) -> list[dict[str, Any]]:
     """List recruitments belonging to a captain."""
     query = select(Recruitment).where(Recruitment.owner_id == user_id)
     return [
-        recruitment_data(row) for row in db.scalars(query.order_by(Recruitment.created_at.desc()))
+        recruitment_data(row, owned=True)
+        for row in db.scalars(query.order_by(Recruitment.created_at.desc()))
     ]
 
 
@@ -176,7 +182,7 @@ def update_recruitment(
     for field, value in fields.items():
         setattr(recruitment, field, value)
     db.commit()
-    return recruitment_data(recruitment)
+    return recruitment_data(recruitment, owned=True)
 
 
 def set_recruitment_visibility(
@@ -188,4 +194,4 @@ def set_recruitment_visibility(
         raise ServiceError(409, "conflict", "请先编辑招募，选择当前赛事后再上架")
     recruitment.is_published = is_published
     db.commit()
-    return recruitment_data(recruitment)
+    return recruitment_data(recruitment, owned=True)

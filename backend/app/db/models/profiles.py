@@ -7,6 +7,7 @@ from sqlalchemy import (
     Integer,
     LargeBinary,
     String,
+    false,
 )
 from sqlalchemy.dialects.mysql import MEDIUMBLOB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -39,6 +40,7 @@ class Profile(Base):
     competition_intent: Mapped[str | None] = mapped_column(String(500))
     custom_skills: Mapped[list[str] | None] = mapped_column(JSON)
     listed: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
+    moderation_hidden: Mapped[bool] = mapped_column(Boolean, server_default=false())
     show_qq: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
     show_college: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
     show_major: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")

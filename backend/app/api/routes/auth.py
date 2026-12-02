@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import ACCOUNT_COOKIE, DB_DEP, current_user, errors
 from app.api.schemas import auth as s
 from app.config import get_settings
+from app.db.models import StudentAccount
 from app.demo import PERSONAS
 from app.services import accounts
 from app.services.common import ServiceError, get_user
@@ -32,7 +33,19 @@ def student_result(db: Session, user_id: str, token: str, response: Response):
         path="/",
     )
     response.headers["X-CSRF-Token"] = accounts.csrf(token)
-    return {**get_user(db, user_id), "kind": "student"}
+    return student_identity(db, user_id)
+
+
+def student_identity(db: Session, user_id: str):
+    """Return the signed-in student's identity and effective administrator role."""
+    account = db.get(StudentAccount, user_id)
+    return {
+        **get_user(db, user_id),
+        "kind": "student",
+        "isAdmin": bool(
+            account and account.is_admin and account.verified_at and account.status == "active"
+        ),
+    }
 
 
 # Return the connection source used for account rate limits.
@@ -122,6 +135,6 @@ def me(
 ):
     if get_settings().auth_mode == "student":
         response.headers["X-CSRF-Token"] = accounts.csrf(request.cookies[ACCOUNT_COOKIE])
-        return {**get_user(db, user), "kind": "student"}
+        return student_identity(db, user)
     persona = next(key for key, user_id in PERSONAS.items() if user_id == user)
     return {**get_user(db, user), "persona": persona}
