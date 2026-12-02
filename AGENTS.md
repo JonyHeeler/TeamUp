@@ -9,7 +9,7 @@
 | 赛事目录、比赛详情、找队伍与找队友 | 后端赛事资料在 `backend/app/competitions.py`，技能定义和匹配分别在 `skills.py` 和 `services/skill_search.py`。前端页面在 `frontend/src/pages/`，导航从 `App.tsx` 和 `ui/` 追踪。比赛详情页的比赛标题上方不要添加英文副标题。 |
 | 招募与个人名片 | 前端编辑和展示组件在 `frontend/src/recruitment/`、`ProfileEditor.tsx` 和 `profile/`。后端 `backend/app/services/recruitments.py` 管招募，`services/profiles/` 管名片读写、公开字段和证明材料。 |
 | 申请、邀请与个人击掌 | `backend/app/services/intents.py` 处理发起和回应，`intent_views.py` 决定查看者能读到什么。前端入口在招募和名片详情，收发记录与回应界面在 `pages/IntentLists.tsx`、`pages/IntentDialog.tsx`。 |
-| 账号、权限与管理 | `backend/app/services/accounts/` 管账号和会话，`api/dependencies.py` 校验请求身份和权限。管理功能集中在前端 `frontend/src/admin/` 和后端 `api/routes/admin.py`、`services/admin.py`。账号流程见 [账号说明](docs/account-system.md)。 |
+| 账号、权限与管理 | `backend/app/services/accounts/` 管账号和会话，`api/dependencies.py` 校验请求身份和权限。管理功能集中在前端 `frontend/src/admin/` 和后端 `api/routes/admin.py`、`services/admin/`。账号流程见 [账号说明](docs/account-system.md)。 |
 | 接口与持久化 | `backend/app/api/routes/` 接收请求，`api/schemas/` 定义输入输出，业务逻辑放在 `services/`。SQLAlchemy 模型在 `db/models/`，表结构变更要在 `backend/migrations/versions/` 新增 Alembic 迁移，兼顾已有数据。 |
 
 ## 改动时守住的边界
