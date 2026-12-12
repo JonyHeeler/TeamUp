@@ -29,7 +29,7 @@ function routeOrder(path: string) {
 }
 
 /** 同步浏览器历史、路由过渡和页面焦点。 */
-export function usePageNavigation() {
+export function usePageNavigation(switching: boolean) {
   const [location, setLocation] = useState<Location>(() => ({
     href: browserLocation(),
   }));
@@ -37,6 +37,7 @@ export function usePageNavigation() {
   const entrance = useRef<Animation | null>(null);
   const focusHeading = useRef(false);
   const scrollToTop = useRef(false);
+  const path = pathname(location.href);
 
   const move = useCallback(
     (
@@ -110,6 +111,29 @@ export function usePageNavigation() {
   }, [location.href]);
 
   useEffect(() => {
+    if (!focusHeading.current || switching) return;
+    const main = document.querySelector("main");
+    if (!main) return;
+
+    /** 标题就绪后完成路由聚焦，并保留当前滚动位置。 */
+    const focusTitle = () => {
+      const title = main.querySelector<HTMLElement>("h1");
+      if (!title) return false;
+      focusHeading.current = false;
+      title.focus({ preventScroll: true });
+      return true;
+    };
+
+    if (focusTitle()) return;
+    // 异步页面会先显示加载占位，等标题挂载后再完成聚焦。
+    const observer = new MutationObserver(() => {
+      if (focusTitle()) observer.disconnect();
+    });
+    observer.observe(main, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [path, switching]);
+
+  useEffect(() => {
     /** 将前进与后退操作同步到应用路由。 */
     const onPop = () => move(browserLocation(), undefined, "pop", false);
     window.addEventListener("popstate", onPop);
@@ -119,5 +143,5 @@ export function usePageNavigation() {
     };
   }, [move]);
 
-  return { location, setLocation, move, focusHeading };
+  return { location, setLocation, move };
 }

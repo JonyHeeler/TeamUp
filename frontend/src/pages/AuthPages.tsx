@@ -1,106 +1,15 @@
-import { type FormEvent } from "react";
-import { ApiError, authApi } from "../api/client";
 import { showToast } from "../ui/ActionToast";
 import { Button } from "../ui/Button";
-import { Heading, useAction, type Navigate } from "./shared";
+import { Heading, type Navigate } from "./shared";
 import "./auth.css";
 import AccountSecurity from "./auth/AccountSecurity";
-import PasswordField from "./auth/PasswordField";
+import CredentialsForm from "./auth/CredentialsForm";
+import FirstAvatarPage from "./auth/FirstAvatarPage";
 import type { AuthProps } from "./auth/accountAccess";
 
 export type AuthPage =
-  "login" | "admin-login" | "reset" | "security" | "onboarding";
+  "login" | "admin-login" | "reset" | "security" | "onboarding" | "avatar";
 const adminQq = "2648335990";
-
-/** 登录后返回请求的站内页面，默认进入个人中心。 */
-function returnToCenter() {
-  const target = new URLSearchParams(window.location.search).get("returnTo");
-  const allowed =
-    /^\/(teams(?:\/new)?|people|center(?:\/(?:profile|resume|security))?)(?:\?.*)?$/;
-  return target && allowed.test(target) ? target : "/center";
-}
-
-/** 提交学生或管理员的登录凭据。 */
-function CredentialsForm({
-  setMe,
-  navigate,
-  admin = false,
-}: Pick<AuthProps, "setMe" | "navigate"> & { admin?: boolean }) {
-  const { run, busy } = useAction();
-
-  /** 登录现有账号，或按学生入口的规则注册。 */
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const credentials = {
-      studentId: String(form.get("studentId")).trim(),
-      password: String(form.get("password")),
-    };
-    void run(
-      async () => {
-        try {
-          return { user: await authApi.login(credentials), created: false };
-        } catch (error) {
-          if (
-            admin ||
-            !(error instanceof ApiError) ||
-            error.code !== "student_not_registered"
-          )
-            throw error;
-          return { user: await authApi.register(credentials), created: true };
-        }
-      },
-      ({ user, created }) => {
-        setMe(user);
-        navigate(
-          admin ? "/admin" : created ? "/onboarding" : returnToCenter(),
-          undefined,
-          true,
-        );
-      },
-      {
-        success: ({ created }) =>
-          created ? "学号未注册，已为你创建账号" : "登录成功",
-      },
-    );
-  }
-
-  return (
-    <div className="auth-card">
-      <form
-        onSubmit={submit}
-        className="auth-form"
-        aria-label={admin ? "管理员登录" : "账号入口"}
-      >
-        <div className="auth-field">
-          <label htmlFor="auth-student">学号</label>
-          <input
-            id="auth-student"
-            name="studentId"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            minLength={4}
-            maxLength={32}
-            required
-          />
-        </div>
-        <PasswordField label="TeamUP 密码" />
-        <Button type="submit" disabled={busy}>
-          {busy ? "提交中…" : admin ? "登录" : "继续"}
-        </Button>
-      </form>
-      <button
-        type="button"
-        className="auth-link auth-help"
-        disabled={busy}
-        onClick={() => navigate("/reset-password")}
-      >
-        忘记密码？
-      </button>
-    </div>
-  );
-}
 
 /** 邀请刚注册的同学填写组队名片。 */
 function ProfileOnboarding({ navigate }: { navigate: Navigate }) {
@@ -181,6 +90,8 @@ export default function AuthPages({
     return <AccountSecurity me={me} setMe={setMe} navigate={navigate} />;
   if (page === "onboarding" && me)
     return <ProfileOnboarding navigate={navigate} />;
+  if (page === "avatar" && me && "kind" in me)
+    return <FirstAvatarPage me={me} setMe={setMe} navigate={navigate} />;
   return (
     <div className="auth-page auth-simple">
       <Heading
@@ -189,7 +100,9 @@ export default function AuthPages({
             ? "找回密码"
             : page === "security"
               ? "账号安全"
-              : "完善个人名片"
+              : page === "avatar"
+                ? "选择头像"
+                : "完善个人名片"
         }
       />
       <div className="auth-card">

@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@radix-ui/react-select": "^2.4.1",
+    "@winkfold/avatars": "2.1.0",
     "pdfmake": "^0.3.15",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

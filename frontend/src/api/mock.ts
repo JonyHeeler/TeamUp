@@ -54,7 +54,11 @@ function publicTeam(team: Recruitment): Recruitment {
   const owner = Object.values(data.ownProfiles).find(
     (profile) => profile.userId === team.ownerId,
   );
-  return { ...team, ownerNickname: owner?.nickname ?? team.ownerNickname };
+  return {
+    ...team,
+    ownerNickname: owner?.nickname ?? team.ownerNickname,
+    ownerAvatarId: owner?.avatarId ?? team.ownerAvatarId,
+  };
 }
 
 export const mockApi: Api = {

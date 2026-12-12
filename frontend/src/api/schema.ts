@@ -55,6 +55,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose Avatar
+         * @description Save the student's first avatar choice.
+         */
+        put: operations["choose_avatar_api_v1_auth_avatar_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -744,6 +764,26 @@ export interface components {
             /** Password */
             password: string;
         };
+        /**
+         * AuthRegistration
+         * @description Collect the credentials and avatar for a new account.
+         */
+        AuthRegistration: {
+            avatarId: components["schemas"]["AvatarId"];
+            /** Studentid */
+            studentId: string;
+            /** Password */
+            password: string;
+        };
+        /**
+         * AvatarChoice
+         * @description Accept a choice from the bundled avatar catalog.
+         */
+        AvatarChoice: {
+            avatarId: components["schemas"]["AvatarId"];
+        };
+        /** @enum {string} */
+        AvatarId: "doodles/side-eye" | "doodles/frustrated" | "doodles/frowning" | "doodles/gritting-teeth" | "doodles/outraged" | "doodles/grimacing" | "doodles/unimpressed" | "doodles/sulking" | "doodles/squealing" | "doodles/tongue-out" | "doodles/winking" | "doodles/sparkling" | "doodles/starry-grin" | "doodles/smirking" | "doodles/blissful" | "doodles/beaming" | "doodles/laughing-tear" | "doodles/sunglasses" | "doodles/heart-eyes" | "doodles/shy" | "blocks/dismayed-towers" | "blocks/bright-eyed" | "blocks/bummed-stagger" | "blocks/tall-deadpan" | "blocks/side-eye-smirk" | "blocks/suspicious-glare" | "blocks/squint-grumble" | "blocks/manic-glee" | "blocks/unbothered-lids" | "blocks/shocked-monolith" | "blocks/mischievous-plot" | "blocks/zen-bliss" | "blocks/existential-void" | "blocks/furious-furnace" | "blocks/shy-glance" | "blocks/wink-swagger" | "blocks/dizzy-scale" | "blocks/snooze-drift" | "blocks/cheeky-bleb" | "blocks/ecstatic-pop" | "blocks/sunny-grin" | "blocks/curious-tilt" | "blocks/cozy-doze" | "blocks/gentle-calm" | "blocks/starry-beam" | "blocks/thoughtful-hm" | "profiles/bald-moustache" | "profiles/blue-boater" | "profiles/blue-visor" | "profiles/brush-pompadour" | "profiles/charcoal-fade" | "profiles/chestnut-fringe" | "profiles/combed-side-part" | "profiles/copper-side-part" | "profiles/crown-tuft" | "profiles/felt-fedora" | "profiles/first-curl" | "profiles/flat-top" | "profiles/floppy-dog" | "profiles/flower-bob" | "profiles/golden-quiff" | "profiles/green-helmet" | "profiles/grey-ball-cap" | "profiles/hero-side-part" | "profiles/hero-yellow-band" | "profiles/notched-fringe" | "profiles/rolled-quiff" | "profiles/round-frames" | "profiles/scalloped-bob" | "profiles/silver-bun" | "profiles/square-frames" | "profiles/swept-bun" | "profiles/tabby-cat" | "profiles/temple-comb" | "profiles/victory-roll" | "profiles/warm-receding" | "profiles/yellow-bow" | "profiles/yellow-hard-hat" | "bloom/chuckle" | "bloom/peeking" | "bloom/drowsy" | "bloom/wink" | "bloom/oops" | "bloom/pout" | "bloom/smirk" | "bloom/giddy" | "stamps/wink" | "stamps/smirk" | "stamps/deadpan" | "stamps/side-eye" | "stamps/shades" | "stamps/beaming" | "stamps/dissociate" | "stamps/under-review" | "stamps/bluffing" | "stamps/stifled-laugh" | "stamps/processing" | "stamps/delighted" | "stamps/startled" | "stamps/fuming" | "stamps/teary" | "stamps/drowsy" | "pixels/beret" | "pixels/headphones" | "pixels/ball-cap" | "pixels/beanie" | "pixels/shades" | "pixels/cat-ears" | "pixels/sprout" | "pixels/blossom" | "pixels/crown" | "pixels/goggles" | "pixels/bucket-hat" | "pixels/side-sweep" | "pixels/spark" | "pixels/bow" | "pixels/grump" | "pixels/tilted-nap";
         /** ChangePassword */
         ChangePassword: {
             /** Currentpassword */
@@ -933,6 +973,8 @@ export interface components {
             ownerId: string;
             /** Ownernickname */
             ownerNickname: string;
+            /** Owneravatarid */
+            ownerAvatarId?: string | null;
             /**
              * Createdat
              * Format: date-time
@@ -997,6 +1039,8 @@ export interface components {
             moderationHidden?: boolean | null;
             /** Userid */
             userId: string;
+            /** Avatarid */
+            avatarId?: string | null;
             /** Qq */
             qq: string | null;
             /** Evidenceids */
@@ -1119,6 +1163,8 @@ export interface components {
             userId: string;
             /** Nickname */
             nickname: string;
+            /** Avatarid */
+            avatarId?: string | null;
             /** Skills */
             skills: ("data-analysis" | "development" | "design" | "presentation" | "mathematical-modeling" | "machine-learning" | "agent-development" | "data-collection" | "frontend" | "backend" | "product-management" | "user-research" | "academic-writing" | "business-analysis" | "finance" | "video-editing" | "project-management" | "mobile-development" | "statistics" | "data-visualization" | "ui-ux" | "graphic-design" | "market-research" | "business-planning" | "slide-design" | "copywriting")[];
             /** Contribution */
@@ -1159,6 +1205,8 @@ export interface components {
             ownerId: string;
             /** Ownernickname */
             ownerNickname: string;
+            /** Owneravatarid */
+            ownerAvatarId?: string | null;
             /**
              * Createdat
              * Format: date-time
@@ -1248,6 +1296,8 @@ export interface components {
             userId: string;
             /** Nickname */
             nickname: string;
+            /** Avatarid */
+            avatarId?: string | null;
             /**
              * Persona
              * @enum {string}
@@ -1260,6 +1310,8 @@ export interface components {
             userId: string;
             /** Nickname */
             nickname: string;
+            /** Avatarid */
+            avatarId?: string | null;
             /**
              * Kind
              * @default student
@@ -1321,7 +1373,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AuthCredentials"];
+                "application/json": components["schemas"]["AuthRegistration"];
             };
         };
         responses: {
@@ -1468,6 +1520,84 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    choose_avatar_api_v1_auth_avatar_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvatarChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentSessionUser"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

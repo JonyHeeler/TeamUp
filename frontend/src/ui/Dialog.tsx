@@ -4,6 +4,7 @@ import { ActionToaster } from "./ActionToast";
 /** 展示模态对话框并管理焦点。 */
 export function Dialog({
   title,
+  avatar,
   close,
   closeLabel,
   busy = false,
@@ -11,6 +12,7 @@ export function Dialog({
   children,
 }: {
   title: string;
+  avatar?: ReactNode;
   close: () => void;
   closeLabel: string;
   busy?: boolean;
@@ -86,7 +88,10 @@ export function Dialog({
       }}
     >
       <div className="dialog-heading">
-        <h2 id={titleId}>{title}</h2>
+        <h2 id={titleId} className={avatar ? "avatar-label" : undefined}>
+          {avatar}
+          <span>{title}</span>
+        </h2>
         <button
           type="button"
           className="icon-button"

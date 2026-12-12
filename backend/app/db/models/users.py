@@ -11,6 +11,7 @@ class User(Base):
     __table_args__ = table_options
     id: Mapped[str] = mapped_column(uuid_type, primary_key=True)
     nickname: Mapped[str] = mapped_column(String(80))
+    avatar_id: Mapped[str | None] = mapped_column(String(64))
 
 
 class Contact(Base):

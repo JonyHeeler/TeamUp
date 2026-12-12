@@ -45,6 +45,7 @@ class Recruitment(DTO):
     id: str
     ownerId: str
     ownerNickname: str
+    ownerAvatarId: str | None = Field(default=None, exclude_if=lambda avatar_id: avatar_id is None)
     createdAt: datetime
     isPublished: bool
     competition: Text80

@@ -7,6 +7,14 @@ export type AuthProps = {
   navigate: Navigate;
 };
 
+/** 登录后返回请求的站内页面，默认进入个人中心。 */
+export function returnToCenter() {
+  const target = new URLSearchParams(window.location.search).get("returnTo");
+  const allowed =
+    /^\/(admin|teams(?:\/new)?|people|center(?:\/(?:profile|resume|security))?)(?:\?.*)?$/;
+  return target && allowed.test(target) ? target : "/center";
+}
+
 /** 判断当前身份是否拥有后台访问权限。 */
 export function hasAdminAccess(
   me: Me | null,

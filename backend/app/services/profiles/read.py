@@ -22,6 +22,7 @@ def profile_data(profile: Profile, private: bool = False) -> dict[str, Any]:
     result = {
         "userId": profile.user_id,
         "nickname": profile.user.nickname,
+        "avatarId": profile.user.avatar_id,
         "skills": sorted(s.code for s in profile.skills),
         "contribution": profile.introduction,
         "customSkills": profile.custom_skills or [],

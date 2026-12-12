@@ -30,6 +30,7 @@ def recruitment_data(recruitment: Recruitment, *, owned: bool = False) -> dict[s
         "id": recruitment.id,
         "ownerId": recruitment.owner_id,
         "ownerNickname": recruitment.owner.nickname,
+        "ownerAvatarId": recruitment.owner.avatar_id,
         "competition": recruitment.competition,
         "teamName": recruitment.team_name,
         "isPublished": recruitment.is_published,

@@ -1,6 +1,6 @@
 # TeamUP 学号账号
 
-学生填写学号和独立的 TeamUP 密码后即可注册并登录。负责人事后核验学号。忘记密码的学生私聊 TeamUP 管理员 QQ 2648335990，由管理员核对身份并重置。
+学生填写学号和独立的 TeamUP 密码，选择头像后即可注册并登录。负责人事后核验学号。忘记密码的学生私聊 TeamUP 管理员 QQ 2648335990，由管理员核对身份并重置。
 
 ## 本机试用
 
@@ -70,7 +70,8 @@ uv run python -m app.account_admin reset
 
 ## 注册、登录与会话
 
-- 登录和注册共用一个表单。首次使用的学号会自动用填写的密码创建账号，并显示「学号未注册，已为你创建账号」。已有账号按原密码验证。
+- 登录和注册共用一个表单。首次使用的学号须从完整头像图库中选择一款，确认后创建账号。已有账号按原密码验证。
+- 已有账号在选择头像前会获得一个按账号 ID 固定分配的 Bloom 头像。登录后可从完整图库中挑选一款，也可保留系统分配的头像。选择保存在 TeamUP，浏览器在本地渲染头像。
 - 注册开通账号并登录后，学生可立即完善名片或进入个人中心。新名片的字段开关默认睁眼，表示公开。已有名片沿用保存的公开设置。学号保留前导零，核验时间在负责人确认后写入，已有核验记录继续有效。
 - 登录和注册按学号与来源限频。密码按原样验证，哈希使用 Argon2id。
 - 学生会话空闲 30 分钟或累计 12 小时后到期。退出撤销当前会话，改密、运营重置和停用撤销该账号的全部会话。学生 Cookie 使用 `Secure`、`HttpOnly`、`SameSite=Strict` 和 `Path=/`。
@@ -80,7 +81,8 @@ uv run python -m app.account_admin reset
 ## 接口
 
 - `GET /api/v1/auth/capabilities` 返回环境模式。
-- `POST /api/v1/auth/login` 和 `POST /api/v1/auth/register` 均接收 `studentId` 与 `password`。登录遇到未注册学号返回 `401 student_not_registered`，注册遇到重复学号返回 `409 account_exists`。
+- `POST /api/v1/auth/login` 和 `POST /api/v1/auth/register` 均接收 `studentId` 与 `password`，注册还要求有效的 `avatarId`。登录遇到未注册学号返回 `401 student_not_registered`，注册遇到重复学号返回 `409 account_exists`。
+- `PUT /api/v1/auth/avatar` 接收 `avatarId`，保存当前账号的首次选择。重试同一款式会成功，已选定后提交另一款式会返回 `409 avatar_already_selected`。
 - `POST /api/v1/auth/logout` 退出，`POST /api/v1/auth/password/change` 验证当前密码并更新密码。
 - `GET /api/v1/me` 恢复当前会话，返回有效管理员标记，并在响应头提供会话绑定的 CSRF 令牌。
 - `/api/v1/admin/` 下的管理接口逐次检查管理员权限。写操作沿用请求来源和 CSRF 校验。

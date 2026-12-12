@@ -9,6 +9,7 @@ export const publicProfile = (p: OwnProfile, withEvidence = false): Profile => {
     contribution: p.contribution,
     customSkills: p.customSkills,
   };
+  if (p.avatarId) result.avatarId = p.avatarId;
   if (p.publicFields.qq !== false && p.qq) result.qq = p.qq;
   for (const field of [
     "college",
