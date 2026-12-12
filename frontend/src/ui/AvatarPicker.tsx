@@ -38,8 +38,11 @@ export function AvatarPicker({
   const options = catalog.filter((avatar) => avatar.pack === activePack);
 
   return (
-    <fieldset className="avatar-picker" disabled={disabled}>
-      <legend>选择头像</legend>
+    <fieldset
+      className="avatar-picker"
+      aria-label="选择头像"
+      disabled={disabled}
+    >
       <div className="avatar-picker-packs" role="group" aria-label="头像风格">
         {packs.map(({ id, label }) => (
           <button
@@ -47,13 +50,19 @@ export function AvatarPicker({
             type="button"
             lang="en"
             aria-pressed={activePack === id}
-            onClick={() => setPack(id)}
+            onClick={() => {
+              if (id !== activePack) setPack(id);
+            }}
           >
             {label}
           </button>
         ))}
       </div>
-      <div className="avatar-picker-options">
+      <div
+        key={activePack}
+        className="avatar-picker-options"
+        data-pack-transition={pack ? "" : undefined}
+      >
         {options.map((avatar, index) => (
           <label className="avatar-picker-option" key={avatar.id}>
             <input
@@ -72,14 +81,18 @@ export function AvatarPicker({
           </label>
         ))}
       </div>
-      {selected && (
-        <p className="avatar-picker-selection" aria-live="polite">
-          <UserAvatar avatarId={selected.id} size={24} />
-          <span>
-            已选头像 <span lang="en">{selected.name}</span>
-          </span>
-        </p>
-      )}
+      <div className="avatar-picker-selection" aria-live="polite">
+        {selected && (
+          <div className="avatar-picker-preview">
+            <span className="avatar-picker-preview-art" key={selected.id}>
+              <UserAvatar avatarId={selected.id} size={28} />
+            </span>
+            <span>
+              已选头像 <strong lang="en">{selected.name}</strong>
+            </span>
+          </div>
+        )}
+      </div>
     </fieldset>
   );
 }

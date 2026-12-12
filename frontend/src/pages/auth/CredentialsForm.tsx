@@ -115,7 +115,7 @@ export default function CredentialsForm({
           close={() => setRegistration(undefined)}
           busy={busy}
         >
-          <form className="auth-form" onSubmit={register}>
+          <form className="auth-form avatar-picker-form" onSubmit={register}>
             <AvatarPicker
               value={avatarId}
               onChange={setAvatarId}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { resolveBloomAvatar } from "@winkfold/avatars/bloom";
-import { ApiError, api, authApi, type Schemas } from "../../api/client";
+import { authApi, type Schemas } from "../../api/client";
 import { AvatarPicker } from "../../ui/AvatarPicker";
 import { Button } from "../../ui/Button";
 import { Heading, useAction } from "../shared";
@@ -21,18 +21,7 @@ export default function FirstAvatarPage({
   function save(next: Schemas["AvatarId"]) {
     const target = returnToCenter();
     void run(
-      async () => {
-        try {
-          return await authApi.chooseAvatar({ avatarId: next });
-        } catch (error) {
-          if (
-            !(error instanceof ApiError) ||
-            error.code !== "avatar_already_selected"
-          )
-            throw error;
-          return api.me();
-        }
-      },
+      () => authApi.chooseAvatar({ avatarId: next }),
       (user) => {
         setMe(user);
         navigate(target, undefined, true);
@@ -41,7 +30,7 @@ export default function FirstAvatarPage({
   }
 
   return (
-    <section className="auth-page">
+    <section className="auth-page auth-avatar-page">
       <Heading title="选择头像" />
       <div className="auth-card">
         {me.avatarId ? (
@@ -50,7 +39,7 @@ export default function FirstAvatarPage({
           </Button>
         ) : (
           <form
-            className="auth-form"
+            className="auth-form avatar-picker-form"
             onSubmit={(event) => {
               event.preventDefault();
               save(avatarId);

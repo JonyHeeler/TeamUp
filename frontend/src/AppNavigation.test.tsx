@@ -22,7 +22,7 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-it("focuses the account page heading after its lazy content appears", async () => {
+it("animates and focuses loaded page content, including browser Back", async () => {
   window.history.replaceState(null, "", "/people");
   vi.stubGlobal("scrollTo", vi.fn());
   vi.stubGlobal(
@@ -35,16 +35,27 @@ it("focuses the account page heading after its lazy content appears", async () =
     }),
   );
   render(<App />);
+  const animate = vi.fn(() => ({ cancel: vi.fn() }));
+  Object.defineProperty(screen.getByRole("main"), "animate", {
+    value: animate,
+  });
 
   await userEvent.click(await screen.findByRole("button", { name: "登录" }));
   expect(window.location.pathname).toBe("/login");
   expect(
     screen.queryByRole("heading", { name: "登录或注册" }),
   ).not.toBeInTheDocument();
+  expect(animate).not.toHaveBeenCalled();
   await act(async () => {
     accountPage.finish();
     await vi.dynamicImportSettled();
   });
   const heading = await screen.findByRole("heading", { name: "登录或注册" });
   await waitFor(() => expect(heading).toHaveFocus());
+  expect(animate).toHaveBeenCalledTimes(1);
+
+  window.history.back();
+  const people = await screen.findByRole("heading", { name: "找队友" });
+  await waitFor(() => expect(people).toHaveFocus());
+  expect(animate).toHaveBeenCalledTimes(2);
 });

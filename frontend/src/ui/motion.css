@@ -10,6 +10,20 @@
   overflow-x: clip;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .avatar-picker-options[data-pack-transition],
+  .avatar-picker-preview-art {
+    animation: avatar-picker-enter 170ms var(--motion-out) both;
+  }
+
+  @keyframes avatar-picker-enter {
+    from {
+      opacity: 0.45;
+      transform: translateY(5px);
+    }
+  }
+}
+
 .dialog[open] {
   --dialog-time: 200ms;
   opacity: 1;

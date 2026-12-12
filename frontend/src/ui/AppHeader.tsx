@@ -37,11 +37,11 @@ export default function AppHeader({
     taps.current.count += 1;
     if (taps.current.count === 1) {
       taps.current.startedAt = now;
-      move("/", undefined, "push", false);
+      move("/");
     }
     if (taps.current.count === 3) {
       taps.current.count = 0;
-      move("/rhythm", undefined, "push", false);
+      move("/rhythm");
     }
   }
 

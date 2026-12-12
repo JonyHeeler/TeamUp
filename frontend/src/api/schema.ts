@@ -65,7 +65,7 @@ export interface paths {
         get?: never;
         /**
          * Choose Avatar
-         * @description Save the student's first avatar choice.
+         * @description Save or replace the current student's avatar.
          */
         put: operations["choose_avatar_api_v1_auth_avatar_put"];
         post?: never;
@@ -1580,15 +1580,6 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Conflict */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };

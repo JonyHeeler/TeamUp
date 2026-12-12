@@ -15,6 +15,7 @@ from app.services.common import now
 BASE = "/api/v1"
 ORIGIN = "https://teamup.test"
 AVATAR = "pixels/cat-ears"
+REPLACEMENT_AVATAR = "bloom/wink"
 
 
 @pytest.fixture
@@ -49,8 +50,8 @@ def test_registration_rejects_missing_or_invalid_avatar(student_mode):
         assert invalid.json()["error"]["fields"] == {"avatarId": "请选择图库中的头像"}
 
 
-def test_registration_avatar_is_visible_on_profile_and_team(migrated_database, student_mode):
-    """Persist the registration choice and show it in public profile and team responses."""
+def test_avatar_changes_are_visible_on_profile_and_team(migrated_database, student_mode):
+    """Show the saved avatar and later changes in public profile and team responses."""
     seed(foundation_only=True)
     student_id = "00012349"
     with TestClient(app, base_url=ORIGIN) as student, TestClient(app, base_url=ORIGIN) as guest:
@@ -100,9 +101,23 @@ def test_registration_avatar_is_visible_on_profile_and_team(migrated_database, s
         public_team = guest.get(f"{BASE}/recruitments/{team['id']}")
         assert public_team.status_code == 200 and public_team.json()["ownerAvatarId"] == AVATAR
 
+        changed = student.put(
+            f"{BASE}/auth/avatar", json={"avatarId": REPLACEMENT_AVATAR}, headers=headers
+        )
+        assert changed.status_code == 200
+        assert changed.json() == {
+            **identity,
+            "nickname": "头像测试同学",
+            "avatarId": REPLACEMENT_AVATAR,
+        }
+        public = guest.get(f"{BASE}/profiles/{identity['userId']}")
+        assert public.json()["avatarId"] == REPLACEMENT_AVATAR
+        public_team = guest.get(f"{BASE}/recruitments/{team['id']}")
+        assert public_team.json()["ownerAvatarId"] == REPLACEMENT_AVATAR
+
 
 def test_legacy_avatar_choice(migrated_database, student_mode):
-    """Allow an existing student to make only their own first avatar choice."""
+    """Protect avatar writes and let an existing student choose and replace a design."""
     user_id = str(uuid4())
     credentials = {"studentId": "00012349", "password": "existing-student"}
     with SessionLocal() as db:
@@ -128,14 +143,20 @@ def test_legacy_avatar_choice(migrated_database, student_mode):
         assert "avatarId" not in login.json()
         assert student.put(path, json={"avatarId": AVATAR}, headers=headers).status_code == 403
         headers["X-CSRF-Token"] = login.headers["X-CSRF-Token"]
+        wrong_origin = student.put(
+            path, json={"avatarId": AVATAR}, headers={**headers, "Origin": "https://other.test"}
+        )
+        assert wrong_origin.status_code == 403
         invalid = student.put(path, json={"avatarId": "pixels/unknown"}, headers=headers)
         assert invalid.status_code == 422
         assert invalid.json()["error"]["fields"] == {"avatarId": "请选择图库中的头像"}
         for _ in range(2):
             saved = student.put(path, json={"avatarId": AVATAR}, headers=headers)
             assert saved.status_code == 200 and saved.json()["avatarId"] == AVATAR
-        conflict = student.put(path, json={"avatarId": "bloom/wink"}, headers=headers)
-        assert conflict.status_code == 409
-        assert student.get(f"{BASE}/me").json()["avatarId"] == AVATAR
+        for _ in range(2):
+            updated = student.put(path, json={"avatarId": REPLACEMENT_AVATAR}, headers=headers)
+            assert updated.status_code == 200
+            assert updated.json() == {**login.json(), "avatarId": REPLACEMENT_AVATAR}
+        assert student.get(f"{BASE}/me").json()["avatarId"] == REPLACEMENT_AVATAR
         later = student.post(f"{BASE}/auth/login", headers=headers, json=credentials)
-        assert later.status_code == 200 and later.json()["avatarId"] == AVATAR
+        assert later.status_code == 200 and later.json()["avatarId"] == REPLACEMENT_AVATAR

@@ -26,9 +26,9 @@ it("navigates to the standalone game on the third logo click", () => {
   const logo = screen.getByRole("button", { name: /TeamUP/ });
   fireEvent.click(logo);
   fireEvent.click(logo);
-  expect(move).toHaveBeenCalledExactlyOnceWith("/", undefined, "push", false);
+  expect(move).toHaveBeenCalledExactlyOnceWith("/");
   fireEvent.click(logo);
-  expect(move).toHaveBeenLastCalledWith("/rhythm", undefined, "push", false);
+  expect(move).toHaveBeenLastCalledWith("/rhythm");
 });
 
 it("accepts F and J without turning Shift, held keys, or shortcuts into strikes", () => {
