@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { flushSync } from "react-dom";
 import type { Notice } from "../pageTypes";
 
 type Location = { href: string; notice?: Notice };
@@ -35,72 +34,44 @@ export function usePageNavigation(switching: boolean) {
   }));
   const current = useRef(location.href);
   const entrance = useRef<Animation | null>(null);
+  const pendingEntrance = useRef<{ offset: number; duration: number }>(null);
   const focusHeading = useRef(false);
   const scrollToTop = useRef(false);
   const path = pathname(location.href);
 
   const move = useCallback(
-    (
-      href: string,
-      notice?: Notice,
-      action: HistoryAction = "push",
-      allowMotion = true,
-    ) => {
+    (href: string, notice?: Notice, action: HistoryAction = "push") => {
       entrance.current?.cancel();
       entrance.current = null;
 
       const previous = pathname(current.current);
       const next = pathname(href);
       const changedPage = previous !== next;
-      /** 提交 URL 和页面状态，并定位新页面的标题。 */
-      const update = () => {
-        if (action !== "pop" && href !== current.current) {
-          window.history[action === "replace" ? "replaceState" : "pushState"](
-            null,
-            "",
-            href,
-          );
-        }
-        current.current = href;
-        focusHeading.current = changedPage;
-        setLocation((latest) =>
-          latest.href === href && latest.notice === notice
-            ? latest
-            : { href, notice },
-        );
-        scrollToTop.current = changedPage && action !== "pop";
-      };
-
-      if (
-        !changedPage ||
-        !allowMotion ||
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-      ) {
-        update();
-        return;
-      }
-
       const primarySwitch =
         primaryPages.includes(previous) && primaryPages.includes(next);
       const distance = primarySwitch ? 48 : 8;
-      const offset =
-        routeOrder(next) < routeOrder(previous) ? -distance : distance;
-      flushSync(update);
-      // 页面内容只做短入场，避免捕获和同时移动两张整页快照。
-      const stage = document.querySelector(".page-viewport > main");
-      entrance.current =
-        stage?.animate?.(
-          [
-            {
-              transform: "translateX(" + offset + "px)",
-            },
-            { transform: "none" },
-          ],
-          {
+      pendingEntrance.current = changedPage
+        ? {
+            offset:
+              routeOrder(next) < routeOrder(previous) ? -distance : distance,
             duration: primarySwitch ? 220 : 160,
-            easing: "cubic-bezier(0.23, 1, 0.32, 1)",
-          },
-        ) ?? null;
+          }
+        : null;
+      if (action !== "pop" && href !== current.current) {
+        window.history[action === "replace" ? "replaceState" : "pushState"](
+          null,
+          "",
+          href,
+        );
+      }
+      current.current = href;
+      focusHeading.current = changedPage;
+      scrollToTop.current = changedPage && action !== "pop";
+      setLocation((latest) =>
+        latest.href === href && latest.notice === notice
+          ? latest
+          : { href, notice },
+      );
     },
     [],
   );
@@ -110,32 +81,53 @@ export function usePageNavigation(switching: boolean) {
     scrollToTop.current = false;
   }, [location.href]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!focusHeading.current || switching) return;
-    const main = document.querySelector("main");
-    if (!main) return;
 
-    /** 标题就绪后完成路由聚焦，并保留当前滚动位置。 */
-    const focusTitle = () => {
-      const title = main.querySelector<HTMLElement>("h1");
-      if (!title) return false;
+    /** 内容就绪时播放入场并聚焦标题，保持滚动位置。 */
+    const enterPage = () => {
+      const main = document.querySelector("main");
+      const title = main?.querySelector<HTMLElement>("h1");
+      if (!main || !title) return false;
       focusHeading.current = false;
+      const transition = pendingEntrance.current;
+      pendingEntrance.current = null;
+      if (transition && main.animate) {
+        const reduce = window.matchMedia?.(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        entrance.current = main.animate(
+          reduce
+            ? [{ opacity: 0.65 }, { opacity: 1 }]
+            : [
+                { transform: `translateX(${transition.offset}px)` },
+                { transform: "none" },
+              ],
+          {
+            duration: reduce ? 80 : transition.duration,
+            easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+          },
+        );
+      }
       title.focus({ preventScroll: true });
       return true;
     };
 
-    if (focusTitle()) return;
-    // 异步页面会先显示加载占位，等标题挂载后再完成聚焦。
+    if (enterPage()) return;
+    // 等异步页面替换加载占位后，再对实际内容播放过渡。
     const observer = new MutationObserver(() => {
-      if (focusTitle()) observer.disconnect();
+      if (enterPage()) observer.disconnect();
     });
-    observer.observe(main, { childList: true, subtree: true });
+    observer.observe(document.getElementById("root") ?? document.body, {
+      childList: true,
+      subtree: true,
+    });
     return () => observer.disconnect();
   }, [path, switching]);
 
   useEffect(() => {
     /** 将前进与后退操作同步到应用路由。 */
-    const onPop = () => move(browserLocation(), undefined, "pop", false);
+    const onPop = () => move(browserLocation(), undefined, "pop");
     window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("popstate", onPop);

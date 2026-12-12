@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { authApi, type Me } from "../../api/client";
 import { Button } from "../../ui/Button";
+import { UserAvatar } from "../../ui/UserAvatar";
 import { Back, Heading, useAction } from "../shared";
+import AvatarSettingsDialog from "./AvatarSettingsDialog";
 import PasswordField from "./PasswordField";
 import { hasAdminAccess, type AuthProps } from "./accountAccess";
 
@@ -63,13 +65,14 @@ function PasswordChange({
   );
 }
 
-/** 提供改密、退出与管理后台入口。 */
+/** 提供头像设置、改密、退出与管理后台入口。 */
 export default function AccountSecurity({
   me,
   setMe,
   navigate,
 }: AuthProps & { me: Me }) {
   const [editing, setEditing] = useState(false);
+  const [editingAvatar, setEditingAvatar] = useState(false);
   const { run, busy } = useAction();
 
   /** 清除当前身份并返回登录页。 */
@@ -84,9 +87,25 @@ export default function AccountSecurity({
       <Heading title="账号安全" />
       <div className="auth-card auth-settings">
         <div className="auth-identity">
-          <small>当前账号</small>
-          <strong>{me.nickname}</strong>
+          <div className="motion-reveal" key={me.avatarId ?? "default"}>
+            <UserAvatar userId={me.userId} avatarId={me.avatarId} size={44} />
+          </div>
+          <div>
+            <small>当前账号</small>
+            <strong>{me.nickname}</strong>
+          </div>
         </div>
+        {"kind" in me && (
+          <button
+            type="button"
+            className="auth-setting"
+            aria-haspopup="dialog"
+            disabled={busy}
+            onClick={() => setEditingAvatar(true)}
+          >
+            更换头像 <span className="chevron" aria-hidden="true" />
+          </button>
+        )}
         {hasAdminAccess(me) && (
           <button
             type="button"
@@ -125,6 +144,13 @@ export default function AccountSecurity({
           </button>
         )}
       </div>
+      {editingAvatar && (
+        <AvatarSettingsDialog
+          me={me}
+          onSaved={setMe}
+          close={() => setEditingAvatar(false)}
+        />
+      )}
     </div>
   );
 }

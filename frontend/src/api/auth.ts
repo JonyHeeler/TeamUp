@@ -18,7 +18,7 @@ export const authApi = {
       "/auth/register",
       write("POST", payload),
     ),
-  /** Saves the current student's first avatar choice. */
+  /** Saves the current student's avatar choice. */
   chooseAvatar: (payload: Schemas["AvatarChoice"]) =>
     request<Schemas["StudentSessionUser"]>(
       "/auth/avatar",

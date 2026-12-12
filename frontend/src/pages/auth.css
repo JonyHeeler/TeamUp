@@ -46,6 +46,16 @@
 .auth-card > p:first-child {
   margin-top: 0;
 }
+
+@media (width > 36rem) and (height <= 45rem) {
+  .workspace:has(.auth-avatar-page) {
+    padding-block-start: 2.5rem;
+  }
+
+  .auth-avatar-page > .auth-card {
+    padding-block: 1.5rem;
+  }
+}
 .auth-form,
 .auth-field {
   display: grid;
@@ -127,9 +137,13 @@
   padding-block: 0;
 }
 .auth-identity {
-  display: grid;
-  gap: 0.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
   padding-block: 1.15rem;
+}
+.auth-identity > div + div {
+  min-width: 0;
 }
 .auth-identity small,
 .auth-identity strong {

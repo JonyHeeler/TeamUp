@@ -22,14 +22,14 @@ export function useCenterNavigation(move: Move, prepare?: () => Promise<void>) {
   }, [cancel]);
 
   /** 已有快照时立即切换，慢请求超过等待预算后走正常加载状态。 */
-  const navigate: Move = (href, notice, action, allowMotion) => {
+  const navigate: Move = (href, notice, action) => {
     cancel();
     if (
       !prepare ||
       window.location.pathname === href ||
       (href !== "/center" && href !== "/teams/new")
     ) {
-      move(href, notice, action, allowMotion);
+      move(href, notice, action);
       return;
     }
 
@@ -37,7 +37,7 @@ export function useCenterNavigation(move: Move, prepare?: () => Promise<void>) {
     function enter() {
       if (pending.current !== timer) return;
       cancel();
-      move(href, notice, action, allowMotion);
+      move(href, notice, action);
     }
 
     const timer = window.setTimeout(enter, 450);

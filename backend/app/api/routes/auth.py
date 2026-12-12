@@ -89,10 +89,10 @@ def login(data: s.AuthCredentials, request: Request, response: Response, db: Ses
 @router.put(
     "/auth/avatar",
     response_model=s.StudentSessionUser,
-    responses=errors(401, 403, 404, 409, 422, 503),
+    responses=errors(401, 403, 404, 422, 503),
 )
 def choose_avatar(data: s.AvatarChoice, request: Request, db: Session = DB_DEP):
-    """Save the student's first avatar choice."""
+    """Save or replace the current student's avatar."""
     student_mode()
     user_id = current_user(request, db)
     accounts.choose_avatar(db, user_id, data.avatarId)

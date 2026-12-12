@@ -187,7 +187,7 @@ export default function App() {
             </main>
           }
         >
-          <RhythmGame exit={() => move("/", undefined, "push", false)} />
+          <RhythmGame exit={() => move("/")} />
         </Suspense>
         <ActionToaster />
       </>
@@ -230,10 +230,14 @@ export default function App() {
                     page={accountPage}
                     me={me}
                     setMe={(user) => {
-                      if (accountPage === "avatar") {
+                      if (
+                        user &&
+                        user.userId === me?.userId &&
+                        user.avatarId !== me.avatarId
+                      ) {
                         discovery.invalidateProfiles();
                         discovery.invalidateRecruitments();
-                        if (dashboard.data) void dashboard.refresh(true);
+                        void dashboard.refresh(true);
                       }
                       setMe(user);
                       if (user && "kind" in user && user.kind === "student")

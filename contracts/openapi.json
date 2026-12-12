@@ -222,7 +222,7 @@
     "/api/v1/auth/avatar": {
       "put": {
         "summary": "Choose Avatar",
-        "description": "Save the student's first avatar choice.",
+        "description": "Save or replace the current student's avatar.",
         "operationId": "choose_avatar_api_v1_auth_avatar_put",
         "requestBody": {
           "content": {
@@ -267,16 +267,6 @@
           },
           "404": {
             "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
