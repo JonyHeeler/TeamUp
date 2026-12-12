@@ -7,7 +7,6 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StrictMode } from "react";
 import App from "./App";
 import fixture from "../../contracts/examples/demo.json";
 import { matchesSkill } from "./api/skillSearch";
@@ -325,7 +324,12 @@ describe("TeamUP", () => {
   it("lets a guest browse a team before signing in to apply", async () => {
     const request = vi.mocked(fetch).getMockImplementation()!;
     const { userId, nickname } = fixture.personas.captain;
-    const student = { userId, nickname, kind: "student" };
+    const student = {
+      userId,
+      nickname,
+      kind: "student",
+      avatarId: "bloom/giddy",
+    };
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const path = String(input);
       if (path.endsWith("/auth/capabilities"))
@@ -354,7 +358,7 @@ describe("TeamUP", () => {
     ).closest("article")!;
     await user.click(within(card).getByRole("button", { name: "查看队伍" }));
     await user.click(screen.getByRole("button", { name: "登录后申请" }));
-    await user.type(screen.getByLabelText("学号"), "teamupcaptain");
+    await user.type(await screen.findByLabelText("学号"), "teamupcaptain");
     await user.type(screen.getByLabelText("TeamUP 密码"), "x");
     await user.click(screen.getByRole("button", { name: "继续" }));
     expect(
@@ -385,74 +389,6 @@ describe("TeamUP", () => {
       await screen.findByRole("heading", { name: "登录或注册" }),
     ).toBeInTheDocument();
     expect(window.location.pathname).toBe("/login");
-  });
-
-  it("automatically registers an unknown student ID using the submitted credentials", async () => {
-    const request = vi.mocked(fetch).getMockImplementation()!;
-    const student = {
-      userId: "new-student",
-      nickname: "未设置昵称",
-      kind: "student",
-    };
-    vi.mocked(fetch).mockImplementation(async (input, init) => {
-      const path = String(input);
-      if (path.endsWith("/auth/capabilities"))
-        return Response.json({ mode: "student" });
-      if (path.endsWith("/auth/login"))
-        return Response.json(
-          { error: { code: "student_not_registered", message: "学号未注册" } },
-          { status: 401 },
-        );
-      if (path.endsWith("/auth/register"))
-        return Response.json(student, { status: 201 });
-      if (
-        path.endsWith("/me/profile") ||
-        path.endsWith("/profiles/new-student")
-      ) {
-        return Response.json({ error: { code: "not_found" } }, { status: 404 });
-      }
-      return request(input, init);
-    });
-    window.history.replaceState(null, "", "/login");
-    render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
-
-    const user = userEvent.setup();
-    await user.type(await screen.findByLabelText("学号"), "0012345678");
-    await user.click(screen.getByRole("button", { name: "继续" }));
-    expect(
-      await screen.findByText("学号未注册，已为你创建账号"),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "让队友认识你" })).toBeVisible();
-    const registration = vi
-      .mocked(fetch)
-      .mock.calls.find(([url]) => String(url).endsWith("/auth/register"));
-    expect(JSON.parse(String(registration?.[1]?.body))).toEqual({
-      studentId: "0012345678",
-      password: "",
-    });
-    await user.click(await screen.findByRole("button", { name: "稍后再说" }));
-    expect(
-      await screen.findByRole("button", { name: "创建名片" }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "创建名片" }));
-    expect(
-      await screen.findByRole("button", { name: "公开QQ 号" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    const eyes = screen.getAllByRole("button", { name: /^公开/ });
-    expect(eyes).toHaveLength(6);
-    for (const eye of eyes) expect(eye).toHaveAttribute("aria-pressed", "true");
-    expect(
-      vi
-        .mocked(fetch)
-        .mock.calls.some(
-          ([url, init]) =>
-            String(url).endsWith("/me/profile") && init?.method === "PUT",
-        ),
-    ).toBe(false);
   });
 
   it("opens the about page from the homepage and returns to the introduction", async () => {

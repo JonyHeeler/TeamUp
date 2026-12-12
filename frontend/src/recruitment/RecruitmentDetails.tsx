@@ -29,6 +29,7 @@ export function RecruitmentDetails({
         <CaptainProfile
           userId={recruitment.ownerId}
           nickname={recruitment.ownerNickname}
+          avatarId={recruitment.ownerAvatarId}
         />
       </div>
       <section>

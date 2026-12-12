@@ -41,6 +41,7 @@ export default function EditProfilePage({
           try {
             const {
               userId: _userId,
+              avatarId: _avatarId,
               listed: _listed,
               moderationHidden,
               evidenceIds,

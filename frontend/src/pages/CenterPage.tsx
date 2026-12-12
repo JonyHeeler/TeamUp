@@ -4,6 +4,7 @@ import IntentDialog from "./IntentDialog";
 import IntentLists from "./IntentLists";
 import type { useCenterDashboard } from "./centerData";
 import { SummaryCard } from "../ui/SummaryCard";
+import { UserAvatar } from "../ui/UserAvatar";
 import { Button } from "../ui/Button";
 import { showToast } from "../ui/ActionToast";
 import { useState } from "react";
@@ -143,6 +144,12 @@ export default function CenterPage({
         <div className="center-dashboard">
           <SummaryCard
             title={ownProfile?.nickname ?? me.nickname}
+            avatar={
+              <UserAvatar
+                userId={me.userId}
+                avatarId={"kind" in me ? me.avatarId : undefined}
+              />
+            }
             context="我的公开名片"
             actions={
               <>
@@ -226,6 +233,12 @@ export default function CenterPage({
       {previewOpen && publicProfile && me && (
         <Dialog
           title={`完整公开名片 · ${publicProfile.nickname}`}
+          avatar={
+            <UserAvatar
+              userId={publicProfile.userId}
+              avatarId={publicProfile.avatarId}
+            />
+          }
           closeLabel={t.close}
           close={() => setPreviewOpen(false)}
           className="profile-dialog"

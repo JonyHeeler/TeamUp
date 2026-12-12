@@ -23,7 +23,7 @@ import CenterPage from "./pages/CenterPage";
 import EditProfilePage from "./pages/EditProfilePage";
 import ResumePage from "./pages/ResumePage";
 import CompetitionPage from "./pages/CompetitionPage";
-import AuthPages, { type AuthPage } from "./pages/AuthPages";
+import type { AuthPage } from "./pages/AuthPages";
 import { hasAdminAccess } from "./pages/auth/accountAccess";
 import { Heading, describeError, type Navigate } from "./pages/shared";
 import "./style.css";
@@ -31,6 +31,7 @@ import "./ui/motion.css";
 
 const RhythmGame = lazy(() => import("./rhythm/RhythmGame"));
 const AdminPage = lazy(() => import("./admin/AdminPage"));
+const AuthPages = lazy(() => import("./pages/AuthPages"));
 
 const pages = new Map([
   ["/admin", "admin"],
@@ -48,22 +49,22 @@ const accountPages = new Map<string, AuthPage>([
   ["/reset-password", "reset"],
   ["/center/security", "security"],
   ["/onboarding", "onboarding"],
+  ["/onboarding/avatar", "avatar"],
 ]);
 
 /** 管理会话、路由以及页面切换。 */
 export default function App() {
-  const {
-    location,
-    setLocation,
-    move: movePage,
-    focusHeading,
-  } = usePageNavigation();
   const [me, setMe] = useState<Me | null>(null);
   const mock = import.meta.env.VITE_TEAMUP_MOCK === "true";
   const [mode, setMode] = useState<AuthMode | null>(mock ? "demo" : null);
   const [restoring, setRestoring] = useState(true);
   const [switching, setSwitching] = useState(false);
   const switchingRef = useRef(false);
+  const {
+    location,
+    setLocation,
+    move: movePage,
+  } = usePageNavigation(switching);
   const [path, search] = location.href.split("?");
   const accountPage = accountPages.get(path);
   const competitionPageId = path.match(
@@ -126,15 +127,6 @@ export default function App() {
       active = false;
     };
   }, [mock]);
-
-  useEffect(() => {
-    if (focusHeading.current && !switching) {
-      document
-        .querySelector<HTMLElement>("main h1")
-        ?.focus({ preventScroll: true });
-      focusHeading.current = false;
-    }
-  }, [path, switching]);
 
   /** 切换页面，按需替换当前历史记录。 */
   const navigate: Navigate = (href, notice, replace = false) =>
@@ -233,27 +225,36 @@ export default function App() {
           ) : (
             <Fragment key={`${me?.userId ?? ""}:${page}`}>
               {accountPage && (
-                <AuthPages
-                  page={accountPage}
-                  me={me}
-                  setMe={(user) => {
-                    setMe(user);
-                    if (user && "kind" in user && user.kind === "student")
-                      setMode("student");
-                  }}
-                  navigate={navigate}
-                />
+                <Suspense fallback={<LoadingStatus />}>
+                  <AuthPages
+                    page={accountPage}
+                    me={me}
+                    setMe={(user) => {
+                      if (accountPage === "avatar") {
+                        discovery.invalidateProfiles();
+                        discovery.invalidateRecruitments();
+                        if (dashboard.data) void dashboard.refresh(true);
+                      }
+                      setMe(user);
+                      if (user && "kind" in user && user.kind === "student")
+                        setMode("student");
+                    }}
+                    navigate={navigate}
+                  />
+                </Suspense>
               )}
               {adminPage &&
                 (mode !== "student" ? (
                   <Heading title="当前环境未开放管理后台" />
                 ) : !me ? (
-                  <AuthPages
-                    page="admin-login"
-                    me={null}
-                    setMe={setMe}
-                    navigate={navigate}
-                  />
+                  <Suspense fallback={<LoadingStatus />}>
+                    <AuthPages
+                      page="admin-login"
+                      me={null}
+                      setMe={setMe}
+                      navigate={navigate}
+                    />
+                  </Suspense>
                 ) : hasAdminAccess(me) ? (
                   <Suspense fallback={<LoadingStatus />}>
                     <AdminPage

@@ -13,10 +13,16 @@ export const authApi = {
       write("POST", payload),
     ),
   /** Registers and signs in a student account. */
-  register: (payload: Schemas["AuthCredentials"]) =>
+  register: (payload: Schemas["AuthRegistration"]) =>
     request<Schemas["StudentSessionUser"]>(
       "/auth/register",
       write("POST", payload),
+    ),
+  /** Saves the current student's first avatar choice. */
+  chooseAvatar: (payload: Schemas["AvatarChoice"]) =>
+    request<Schemas["StudentSessionUser"]>(
+      "/auth/avatar",
+      write("PUT", payload),
     ),
   /** Changes the current password. */
   change: async (payload: Schemas["ChangePassword"]) => {

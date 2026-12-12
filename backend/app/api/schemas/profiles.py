@@ -76,6 +76,7 @@ class Profile(ProfileFields):
     moderationHidden: bool | None = Field(default=None, exclude_if=lambda hidden: not hidden)
     userId: str
     nickname: str
+    avatarId: str | None = Field(default=None, exclude_if=lambda avatar_id: avatar_id is None)
     qq: str | None
     evidenceIds: list[UUID]
 
@@ -86,6 +87,7 @@ class PublicProfile(DTO):
     qq: str | None = None
     userId: str
     nickname: str
+    avatarId: str | None = Field(default=None, exclude_if=lambda avatar_id: avatar_id is None)
     skills: list[Skill]
     contribution: str
     college: str | None = None

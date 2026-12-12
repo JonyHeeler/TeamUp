@@ -3,6 +3,7 @@ import type { AuthMode, Me, Persona } from "../api/client";
 import { copy as t } from "../copy";
 import { BrandMark } from "../Welcome";
 import type { usePageNavigation } from "../ui/usePageNavigation";
+import { UserAvatar } from "./UserAvatar";
 
 const tripleClickWindow = 950;
 
@@ -49,9 +50,14 @@ export default function AppHeader({
       ? 1
       : page === "people"
         ? 2
-        : ["center", "profile", "resume", "security", "onboarding"].includes(
-              page,
-            )
+        : [
+              "center",
+              "profile",
+              "resume",
+              "security",
+              "onboarding",
+              "avatar",
+            ].includes(page)
           ? 3
           : 0;
   return (
@@ -104,6 +110,7 @@ export default function AppHeader({
                 "resume",
                 "security",
                 "onboarding",
+                "avatar",
               ].includes(page)
                 ? "page"
                 : undefined
@@ -154,20 +161,11 @@ export default function AppHeader({
                 aria-current={page === "security" ? "page" : undefined}
                 onClick={() => move("/center/security")}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="22"
-                  height="22"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="8" r="3.1" />
-                  <path d="M5 19a7.2 7.2 0 0 1 14 0" />
-                </svg>
+                <UserAvatar
+                  userId={me.userId}
+                  avatarId={"kind" in me ? me.avatarId : undefined}
+                  size={22}
+                />
               </button>
             ) : page !== "login" && page !== "admin" ? (
               <button

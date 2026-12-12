@@ -94,14 +94,14 @@ def set_admin_role(db: Session, student_id: str, is_admin: bool) -> str | None:
     return password
 
 
-def register(db: Session, student_id: str, password: str, source: str):
+def register(db: Session, student_id: str, password: str, source: str, *, avatar_id: str):
     """Register a student account for later identity review."""
     validate_student_id(student_id)
     limit(db, student_id, source, "register")
     if db.scalar(select(StudentAccount).where(StudentAccount.student_id == student_id)):
         raise ServiceError(409, "account_exists", "账户已存在")
     user_id = str(uuid4())
-    db.add(User(id=user_id, nickname="未设置昵称"))
+    db.add(User(id=user_id, nickname="未设置昵称", avatar_id=avatar_id))
     db.flush()
     db.add(
         StudentAccount(

@@ -74,7 +74,7 @@ def get_user(db: Session, user_id: str) -> dict[str, Any]:
     user = db.get(User, user_id)
     if not user:
         raise missing()
-    return {"userId": user.id, "nickname": user.nickname}
+    return {"userId": user.id, "nickname": user.nickname, "avatarId": user.avatar_id}
 
 
 def active_account(user_id):

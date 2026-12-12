@@ -5,12 +5,14 @@ import type { ReactNode } from "react";
 export function SummaryCard({
   title,
   context,
+  avatar,
   badge,
   actions,
   children,
 }: {
   title: string;
   context?: string;
+  avatar?: ReactNode;
   badge?: ReactNode;
   actions: ReactNode;
   children: ReactNode;
@@ -21,15 +23,18 @@ export function SummaryCard({
       aria-label={context}
     >
       <header className="summary-card-header">
-        <div className="summary-card-title">
-          {context ? (
-            <>
-              <h2 className="summary-card-context">{context}</h2>
-              <p className="summary-card-name">{title}</p>
-            </>
-          ) : (
-            <h2>{title}</h2>
-          )}
+        <div className={avatar ? "avatar-label" : undefined}>
+          {avatar}
+          <div className="summary-card-title">
+            {context ? (
+              <>
+                <h2 className="summary-card-context">{context}</h2>
+                <p className="summary-card-name">{title}</p>
+              </>
+            ) : (
+              <h2>{title}</h2>
+            )}
+          </div>
         </div>
         {badge}
       </header>

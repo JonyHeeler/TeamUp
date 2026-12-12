@@ -66,9 +66,11 @@ def capabilities():
     response_model=s.StudentSessionUser,
     responses=errors(403, 404, 409, 415, 422, 429, 503),
 )
-def register(data: s.AuthCredentials, request: Request, response: Response, db: Session = DB_DEP):
+def register(data: s.AuthRegistration, request: Request, response: Response, db: Session = DB_DEP):
     student_mode()
-    user_id, token = accounts.register(db, data.studentId, data.password, source(request))
+    user_id, token = accounts.register(
+        db, data.studentId, data.password, source(request), avatar_id=data.avatarId
+    )
     return student_result(db, user_id, token, response)
 
 
@@ -82,6 +84,19 @@ def login(data: s.AuthCredentials, request: Request, response: Response, db: Ses
     student_mode()
     user_id, token = accounts.login(db, data.studentId, data.password, source(request))
     return student_result(db, user_id, token, response)
+
+
+@router.put(
+    "/auth/avatar",
+    response_model=s.StudentSessionUser,
+    responses=errors(401, 403, 404, 409, 422, 503),
+)
+def choose_avatar(data: s.AvatarChoice, request: Request, db: Session = DB_DEP):
+    """Save the student's first avatar choice."""
+    student_mode()
+    user_id = current_user(request, db)
+    accounts.choose_avatar(db, user_id, data.avatarId)
+    return student_identity(db, user_id)
 
 
 # Revoke the current student session and remove its cookie.

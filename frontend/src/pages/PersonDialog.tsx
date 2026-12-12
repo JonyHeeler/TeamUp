@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import { copy as t } from "../copy";
 import { ProfileDetails } from "../profile/ProfileViews";
 import { Button } from "../ui/Button";
+import { UserAvatar } from "../ui/UserAvatar";
 import {
   Dialog,
   Feedback,
@@ -39,6 +40,7 @@ export default function PersonDialog({
   return (
     <Dialog
       title={person.nickname}
+      avatar={<UserAvatar userId={person.userId} avatarId={person.avatarId} />}
       closeLabel={t.close}
       close={close}
       busy={busy}

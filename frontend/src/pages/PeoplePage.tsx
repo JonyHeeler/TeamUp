@@ -1,4 +1,5 @@
 import { SummaryCard } from "../ui/SummaryCard";
+import { UserAvatar } from "../ui/UserAvatar";
 import { FilterSelect } from "../ui/FilterSelect";
 import { Button } from "../ui/Button";
 import { useState } from "react";
@@ -82,6 +83,9 @@ export default function PeoplePage({
           <SummaryCard
             key={entry.userId}
             title={entry.nickname}
+            avatar={
+              <UserAvatar userId={entry.userId} avatarId={entry.avatarId} />
+            }
             actions={
               <Button onClick={() => openProfile(entry.userId)}>
                 {t.card}

@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { api } from "../api/client";
 import { ProfileDetails } from "../profile/ProfileViews";
 import { Button } from "../ui/Button";
+import { UserAvatar } from "../ui/UserAvatar";
 import { copy as t } from "../copy";
 import { Dialog, Feedback, useResource } from "./shared";
 import { LoadingStatus } from "./LoadingStatus";
@@ -10,18 +11,23 @@ import { LoadingStatus } from "./LoadingStatus";
 export default function CaptainProfile({
   userId,
   nickname,
+  avatarId,
 }: {
   userId: string;
   nickname: string;
+  avatarId?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const request = useCallback(() => api.profile(userId), [userId]);
   const { data, error } = useResource(request, open);
   return (
     <div className="team-captain">
-      <div className="team-captain-name">
-        <span>队长</span>
-        <strong>{nickname}</strong>
+      <div className="avatar-label">
+        <UserAvatar userId={userId} avatarId={data?.avatarId ?? avatarId} />
+        <div className="team-captain-name">
+          <span>队长</span>
+          <strong>{nickname}</strong>
+        </div>
       </div>
       <Button
         className="team-captain-button"
@@ -33,6 +39,9 @@ export default function CaptainProfile({
       {open && (
         <Dialog
           title={data ? `队长名片 · ${data.nickname}` : "队长名片"}
+          avatar={
+            <UserAvatar userId={userId} avatarId={data?.avatarId ?? avatarId} />
+          }
           closeLabel={t.close}
           close={() => setOpen(false)}
           className="profile-dialog"
